@@ -33,9 +33,7 @@ function serviceAccount(): ServiceAccount | null {
 	if (!raw) return null;
 	try {
 		const sa = JSON.parse(raw) as Partial<ServiceAccount>;
-		return sa.project_id && sa.client_email && sa.private_key
-			? (sa as ServiceAccount)
-			: null;
+		return sa.project_id && sa.client_email && sa.private_key ? (sa as ServiceAccount) : null;
 	} catch {
 		console.error("FIREBASE_SERVICE_ACCOUNT is not valid JSON");
 		return null;
@@ -45,11 +43,7 @@ function serviceAccount(): ServiceAccount | null {
 export const isPushConfigured = () => serviceAccount() !== null;
 
 const b64url = (data: ArrayBuffer | string) =>
-	btoa(
-		typeof data === "string"
-			? data
-			: String.fromCharCode(...new Uint8Array(data)),
-	)
+	btoa(typeof data === "string" ? data : String.fromCharCode(...new Uint8Array(data)))
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
 		.replace(/=+$/, "");
@@ -94,8 +88,7 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
 			assertion: await signJwt(sa),
 		}),
 	});
-	if (!res.ok)
-		throw new Error(`Google OAuth token request failed (${res.status})`);
+	if (!res.ok) throw new Error(`Google OAuth token request failed (${res.status})`);
 	const data = (await res.json()) as {
 		access_token: string;
 		expires_in: number;
@@ -116,28 +109,25 @@ async function sendOne(
 	token: string,
 	n: PushNotice,
 ): Promise<"ok" | "dead" | "failed"> {
-	const res = await fetch(
-		`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
-		{
-			method: "POST",
-			headers: {
-				authorization: `Bearer ${access}`,
-				"content-type": "application/json",
-			},
-			body: JSON.stringify({
-				message: {
-					token,
-					// Data-only, so the service worker builds the notification and controls the click target.
-					data: {
-						title: n.title.slice(0, 120),
-						body: n.body.slice(0, 400),
-						url: n.url,
-					},
-					webpush: { headers: { Urgency: "high", TTL: "86400" } },
-				},
-			}),
+	const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+		method: "POST",
+		headers: {
+			authorization: `Bearer ${access}`,
+			"content-type": "application/json",
 		},
-	);
+		body: JSON.stringify({
+			message: {
+				token,
+				// Data-only, so the service worker builds the notification and controls the click target.
+				data: {
+					title: n.title.slice(0, 120),
+					body: n.body.slice(0, 400),
+					url: n.url,
+				},
+				webpush: { headers: { Urgency: "high", TTL: "86400" } },
+			},
+		}),
+	});
 	if (res.ok) return "ok";
 	const text = await res.text();
 	if (res.status === 404 || DEAD_TOKEN.test(text)) return "dead";
@@ -154,27 +144,16 @@ export async function notifyOwnerPush(n: PushNotice): Promise<number> {
 	const sa = serviceAccount();
 	if (!sa) return 0;
 	try {
-		const tokens = await withDb((db) =>
-			db.select({ token: pushTokens.token }).from(pushTokens),
-		);
+		const tokens = await withDb((db) => db.select({ token: pushTokens.token }).from(pushTokens));
 		if (tokens.length === 0) return 0;
 		const access = await accessToken(sa);
-		const results = await Promise.all(
-			tokens.map(({ token }) => sendOne(sa, access, token, n)),
-		);
-		const dead = tokens
-			.filter((_, i) => results[i] === "dead")
-			.map((t) => t.token);
+		const results = await Promise.all(tokens.map(({ token }) => sendOne(sa, access, token, n)));
+		const dead = tokens.filter((_, i) => results[i] === "dead").map((t) => t.token);
 		if (dead.length)
-			await withDb((db) =>
-				db.delete(pushTokens).where(inArray(pushTokens.token, dead)),
-			);
+			await withDb((db) => db.delete(pushTokens).where(inArray(pushTokens.token, dead)));
 		return results.filter((r) => r === "ok").length;
 	} catch (error) {
-		console.error(
-			"Push notification failed:",
-			error instanceof Error ? error.message : error,
-		);
+		console.error("Push notification failed:", error instanceof Error ? error.message : error);
 		return 0;
 	}
 }

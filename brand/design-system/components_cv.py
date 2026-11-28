@@ -37,7 +37,7 @@ A slider for testimonials, project shots or certificates: one or more slides per
   interval?: number;
   label?: string;
 """, """
-h(M.Carousel,{label:"Testimonials",perView:2,slides:[h(M.Testimonial,{key:1,quote:"Turned a tangle of services into a platform the whole team understands.",name:"Sara Ali",role:"CTO, LEAP"}),h(M.Testimonial,{key:2,quote:"Calm under pressure; shipped our MVP in six weeks.",name:"Omar K",role:"Founder"}),h(M.Testimonial,{key:3,quote:"The best code reviews I've had.",name:"Lee C",role:"Engineer"}),h(M.Testimonial,{key:4,quote:"Architecture we're still happy with three years later.",name:"Ana B",role:"VP Engineering"})]})
+h(M.Carousel,{label:"Testimonials",perView:2,slides:[1,2,3,4].map(i=>h(M.Testimonial,{key:i,quote:"Placeholder "+i+": paste the client's own words here, with their permission.",name:"Client name",role:"Role, Company"}))})
 """)
 
 comp("FormSection", "Forms", 260, """

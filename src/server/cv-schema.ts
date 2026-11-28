@@ -48,7 +48,10 @@ export const cvDataSchema = z.object({
 	skills: z.array(cvSkillGroupSchema).max(12).default([]),
 	projects: z.array(cvProjectSchema).max(20).default([]),
 	certifications: z.array(shortText).max(20).default([]),
-	languages: z.array(z.object({ name: shortText, level: shortText.default("") })).max(10).default([]),
+	languages: z
+		.array(z.object({ name: shortText, level: shortText.default("") }))
+		.max(10)
+		.default([]),
 });
 
 export type CvData = z.infer<typeof cvDataSchema>;

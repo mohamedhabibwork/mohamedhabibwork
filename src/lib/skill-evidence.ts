@@ -31,7 +31,11 @@ function termsFor(skill: string): string[] {
 
 function usesSkill(stack: string[], terms: string[]): boolean {
 	const lowered = stack.map((t) => t.toLowerCase());
-	return terms.some((term) => lowered.some((t) => t === term || t.includes(term) || (t.length >= MIN_TOKEN_LENGTH && term.includes(t))));
+	return terms.some((term) =>
+		lowered.some(
+			(t) => t === term || t.includes(term) || (t.length >= MIN_TOKEN_LENGTH && term.includes(t)),
+		),
+	);
 }
 
 /** For aliased skills the evidence is often prose ("Integrated Fawry…"), so search descriptions too. */
@@ -40,17 +44,29 @@ function mentions(text: string, terms: string[]): boolean {
 	return terms.some((term) => lowered.includes(term));
 }
 
-type ProjectRef = { slug: string; title: string; tech: string[]; summary: string; features: string[] };
+type ProjectRef = {
+	slug: string;
+	title: string;
+	tech: string[];
+	summary: string;
+	features: string[];
+};
 type RoleRef = { company: string; role: string; tech: string[]; highlights: string[] };
 
 export type SkillEvidence = { projects: { slug: string; title: string }[]; companies: string[] };
 
-export function skillEvidence(skill: string, projects: ProjectRef[], roles: RoleRef[]): SkillEvidence {
+export function skillEvidence(
+	skill: string,
+	projects: ProjectRef[],
+	roles: RoleRef[],
+): SkillEvidence {
 	const terms = termsFor(skill);
 	if (terms.length === 0) return { projects: [], companies: [] };
 	const prose = skill.toLowerCase().trim() in ALIASES;
-	const projectMatch = (p: ProjectRef) => usesSkill(p.tech, terms) || (prose && mentions([p.summary, ...p.features].join(" "), terms));
-	const roleMatch = (r: RoleRef) => usesSkill(r.tech, terms) || (prose && mentions([r.role, ...r.highlights].join(" "), terms));
+	const projectMatch = (p: ProjectRef) =>
+		usesSkill(p.tech, terms) || (prose && mentions([p.summary, ...p.features].join(" "), terms));
+	const roleMatch = (r: RoleRef) =>
+		usesSkill(r.tech, terms) || (prose && mentions([r.role, ...r.highlights].join(" "), terms));
 	return {
 		projects: projects.filter(projectMatch).map(({ slug, title }) => ({ slug, title })),
 		companies: [...new Set(roles.filter(roleMatch).map((r) => r.company))],

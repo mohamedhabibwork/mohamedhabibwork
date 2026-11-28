@@ -22,11 +22,13 @@ function loadTurnstile(): Promise<TurnstileApi> {
 		const s = document.createElement("script");
 		s.src = SCRIPT_SRC;
 		s.async = true;
-		s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile failed to load")));
-		s.onerror = () => {
+		s.addEventListener("load", () =>
+			window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile failed to load")),
+		);
+		s.addEventListener("error", () => {
 			scriptPromise = null;
 			reject(new Error("Turnstile failed to load"));
-		};
+		});
 		document.head.appendChild(s);
 	});
 	return scriptPromise;
@@ -38,7 +40,10 @@ export type TurnstileHandle = { reset: () => void };
  * Explicitly rendered Turnstile widget; reports its token via `onToken`.
  * Call `reset()` after each submit attempt: tokens are single-use.
  */
-export const Turnstile = forwardRef<TurnstileHandle, { action: "contact" | "login"; onToken: (token: string) => void }>(function Turnstile({ action, onToken }, ref) {
+export const Turnstile = forwardRef<
+	TurnstileHandle,
+	{ action: "contact" | "login"; onToken: (token: string) => void }
+>(function Turnstile({ action, onToken }, ref) {
 	const el = useRef<HTMLDivElement>(null);
 	const widgetId = useRef<string | null>(null);
 	const onTokenRef = useRef(onToken);

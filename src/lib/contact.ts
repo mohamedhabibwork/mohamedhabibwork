@@ -24,25 +24,18 @@ export type Price = { amount: number; currency: string; hourly: boolean };
  * structured price. Returns null when there is no recognisable amount.
  */
 export function parsePrice(text: string): Price | null {
-	const match =
-		/([$€£])\s*([\d,.]+)|\b([A-Z]{3})\s*([\d,.]+)|([\d,.]+)\s*([A-Z]{3})\b/.exec(
-			text.toUpperCase(),
-		);
+	const match = /([$€£])\s*([\d,.]+)|\b([A-Z]{3})\s*([\d,.]+)|([\d,.]+)\s*([A-Z]{3})\b/.exec(
+		text.toUpperCase(),
+	);
 	if (!match) return null;
-	const currency = match[1]
-		? CURRENCY_SYMBOLS[match[1]]
-		: (match[3] ?? match[6]);
+	const currency = match[1] ? CURRENCY_SYMBOLS[match[1]] : (match[3] ?? match[6]);
 	const amount = Number((match[2] ?? match[4] ?? match[5]).replace(/,/g, ""));
-	if (
-		!CURRENCY_CODES.includes(currency) ||
-		!Number.isFinite(amount) ||
-		amount <= 0
-	)
-		return null;
+	if (!CURRENCY_CODES.includes(currency) || !Number.isFinite(amount) || amount <= 0) return null;
 	return { amount, currency, hourly: /\b(hour|hr|h)\b|\/\s*h/i.test(text) };
 }
 
-const CHECKOUT_PRICE = /^\s*(?:([$€£])\s?(\d{1,6}(?:\.\d{2})?)|([A-Z]{3})\s?(\d{1,6}(?:\.\d{2})?)|(\d{1,6}(?:\.\d{2})?)\s?([A-Z]{3}))\s*(?:(?:\/|per)\s*(?:hour|hr|h))?\s*$/i;
+const CHECKOUT_PRICE =
+	/^\s*(?:([$€£])\s?(\d{1,6}(?:\.\d{2})?)|([A-Z]{3})\s?(\d{1,6}(?:\.\d{2})?)|(\d{1,6}(?:\.\d{2})?)\s?([A-Z]{3}))\s*(?:(?:\/|per)\s*(?:hour|hr|h))?\s*$/i;
 
 /**
  * The price to charge at checkout, or null. Stricter than `parsePrice`: only one exact amount, optionally
@@ -53,7 +46,9 @@ export function parseCheckoutPrice(text: string): Price | null {
 	if (!m) return null;
 	const currency = m[1] ? CURRENCY_SYMBOLS[m[1]] : (m[3] ?? m[6]).toUpperCase();
 	const amount = Number(m[2] ?? m[4] ?? m[5]);
-	return CURRENCY_CODES.includes(currency) && amount > 0 ? { amount, currency, hourly: /(?:\/|per)\s*(?:hour|hr|h)\s*$/i.test(text) } : null;
+	return CURRENCY_CODES.includes(currency) && amount > 0
+		? { amount, currency, hourly: /(?:\/|per)\s*(?:hour|hr|h)\s*$/i.test(text) }
+		: null;
 }
 
 /** Schema.org `Offer` for a priced service; hourly prices use UN/CEFACT unit code HUR (hour). */

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Site" height=386 -->
+<div class="mh-pv-single"><section class="mh-pv"><div class="mh-pv__toggle" id="t"></div><div id="d"></div></section></div>
+<script>
+(function () {
+  var h = React.createElement, M = window.MH;
+  function Demo() {
+    return h("div",{style:{maxWidth:300}},h(M.SpecPanel,{price:"$100",priceNote:"per hour",items:[{label:"Format",value:"One-hour video call"},{label:"You get",value:"Written follow-up notes"}],actions:[h(M.Button,{key:1},"Book a call"),h(M.Button,{key:2,variant:"outline",leadingIcon:"mail"},"Ask a question")]}));
+  }
+  M.loadAssets("../../design-system.json");
+  ReactDOM.createRoot(document.getElementById("t")).render(h(M.ThemeToggle, { persist: false }));
+  ReactDOM.createRoot(document.getElementById("d")).render(h(Demo));
+})();
+</script>

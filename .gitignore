@@ -6,9 +6,8 @@ dist-ssr
 .env
 .nitro
 .tanstack
-.wrangler
 .output
-.vinxi
+.zcode
 __unconfig*
 todos.json
 mcp-todos.json

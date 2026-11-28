@@ -36,9 +36,7 @@ export const postLocale = (post: {
 	excerpt?: string | null;
 	body?: string;
 }): "en" | "ar" =>
-	textDirection(post.title, post.excerpt ?? "", post.body ?? "") === "rtl"
-		? "ar"
-		: "en";
+	textDirection(post.title, post.excerpt ?? "", post.body ?? "") === "rtl" ? "ar" : "en";
 
 /** The paths of a post and its paired translation, for hreflang. Posts without a pair have one version. */
 export const postAlternates = (
@@ -48,9 +46,7 @@ export const postAlternates = (
 	if (!translationSlug) return undefined;
 	const own = `/blog/${post.slug}`;
 	const other = `/blog/${translationSlug}`;
-	return postLocale(post) === "ar"
-		? { en: other, ar: own }
-		: { en: own, ar: other };
+	return postLocale(post) === "ar" ? { en: other, ar: own } : { en: own, ar: other };
 };
 
 /** Where a post lives: the prefix of the language it's written in, whichever locale is showing. */
@@ -63,6 +59,4 @@ export const postSwitchPath = (translationSlug: string | null | undefined) =>
 
 /** The language most posts are written in, for pages that list them. */
 export const dominantPostLocale = (locales: ("en" | "ar")[]): "en" | "ar" =>
-	locales.filter((locale) => locale === "ar").length * 2 > locales.length
-		? "ar"
-		: "en";
+	locales.filter((locale) => locale === "ar").length * 2 > locales.length ? "ar" : "en";

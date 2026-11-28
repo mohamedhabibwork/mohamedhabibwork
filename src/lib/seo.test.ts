@@ -22,14 +22,8 @@ describe("seo", () => {
 				section: "Node.js",
 			},
 		});
-		assert.equal(
-			metaOf(head, "article:published_time")?.content,
-			"2026-11-01T00:00:00.000Z",
-		);
-		assert.equal(
-			metaOf(head, "article:modified_time")?.content,
-			"2026-11-02T00:00:00.000Z",
-		);
+		assert.equal(metaOf(head, "article:published_time")?.content, "2026-11-01T00:00:00.000Z");
+		assert.equal(metaOf(head, "article:modified_time")?.content, "2026-11-02T00:00:00.000Z");
 		assert.equal(metaOf(head, "article:section")?.content, "Node.js");
 		assert.equal(metaOf(head, "article:author")?.content, `${SITE_URL}/`);
 	});

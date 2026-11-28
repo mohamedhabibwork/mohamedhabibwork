@@ -113,6 +113,18 @@
   --z-overlay: 40;
   --z-modal: 50;
   --z-toast: 60;
+  --duration-fast: 150ms;
+  --duration-base: 180ms;
+  --duration-slow: 250ms;
+  --duration-reveal: 600ms;
+  --duration-count: 1400ms;
+  --stagger-step: 80ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: ease;
+  --fluid-hero: clamp(44px, 8vw, 104px);
+  --fluid-case: clamp(40px, 7vw, 88px);
+  --fluid-page: clamp(32px, 5vw, 56px);
+  --fluid-row: clamp(22px, 2.6vw, 30px);
   --font-display: "Barlow", "Readex Pro", system-ui, sans-serif;
   --font-sans: "Poppins", "Readex Pro", system-ui, sans-serif;
   --font-arabic: "Readex Pro", "Poppins", system-ui, sans-serif;

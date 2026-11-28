@@ -69,8 +69,7 @@ function refundedTotal(existing: Row, update: PaymentUpdate): string {
 /** The status to store, given what PayPal reported and what we already have. */
 function nextStatus(existing: Row, update: PaymentUpdate): string {
 	// Never treat a payment as completed without capture details to check the amount against.
-	let status =
-		update.status === "COMPLETED" && !update.paid ? "APPROVED" : update.status;
+	let status = update.status === "COMPLETED" && !update.paid ? "APPROVED" : update.status;
 	if (update.paid && (status === "COMPLETED" || status === "PENDING")) {
 		const matches =
 			Number(update.paid.amount) === Number(existing.amount) &&
@@ -82,10 +81,7 @@ function nextStatus(existing: Row, update: PaymentUpdate): string {
 			status = "AMOUNT_MISMATCH";
 		}
 	}
-	if (
-		status === "REFUNDED" &&
-		Number(refundedTotal(existing, update)) < Number(existing.amount)
-	)
+	if (status === "REFUNDED" && Number(refundedTotal(existing, update)) < Number(existing.amount))
 		status = "PARTIALLY_REFUNDED";
 	return stage(status) >= stage(existing.status) ? status : existing.status;
 }
@@ -117,20 +113,12 @@ export async function updatePayment(
 			const [row] = await db
 				.update(payments)
 				.set({ ...details, status })
-				.where(
-					and(
-						eq(payments.id, existing.id),
-						eq(payments.status, existing.status),
-					),
-				)
+				.where(and(eq(payments.id, existing.id), eq(payments.status, existing.status)))
 				.returning();
 			return {
 				status,
 				row: row ?? null,
-				changed:
-					Boolean(row) &&
-					existing.status !== "COMPLETED" &&
-					status === "COMPLETED",
+				changed: Boolean(row) && existing.status !== "COMPLETED" && status === "COMPLETED",
 			};
 		});
 		if (result.status === null) return null;
@@ -148,15 +136,11 @@ export async function updatePayment(
 		}
 		return result.row.status;
 	}
-	throw new Error(
-		`PayPal order ${orderId}: status kept changing, update not applied`,
-	);
+	throw new Error(`PayPal order ${orderId}: status kept changing, update not applied`);
 }
 
 /** Order id for a stored capture; refund webhooks only reference the capture. */
-export async function orderIdForCapture(
-	captureId: string,
-): Promise<string | null> {
+export async function orderIdForCapture(captureId: string): Promise<string | null> {
 	const row = await withDb((db) =>
 		db.query.payments.findFirst({
 			columns: { paypalOrderId: true },

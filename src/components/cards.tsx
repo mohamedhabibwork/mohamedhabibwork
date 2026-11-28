@@ -19,11 +19,7 @@ export const projectCover = (p: { slug: string; imageUrl: string }) =>
 
 export function ProjectCard({ project: pr }: { project: ProjectCardData }) {
 	return (
-		<Link
-			className="mh-project"
-			to="/projects/$slug"
-			params={{ slug: pr.slug }}
-		>
+		<Link className="mh-project" to="/projects/$slug" params={{ slug: pr.slug }}>
 			<div className="mh-project__media">
 				<img
 					src={projectCover(pr)}
@@ -71,7 +67,9 @@ export function BlogCard({
 	const content = (
 		<>
 			<span className="blog-card__pill">
-				{category ? `${category} · ${m.blog_card_minutes({ count: p.minutes })}` : m.blog_card_minutes({ count: p.minutes })}
+				{category
+					? `${category} · ${m.blog_card_minutes({ count: p.minutes })}`
+					: m.blog_card_minutes({ count: p.minutes })}
 			</span>
 			<Heading className="blog-card__title">{p.title}</Heading>
 			{p.excerpt && <p className="blog-card__desc">{p.excerpt}</p>}
@@ -100,11 +98,7 @@ type ServiceCardData = {
 
 export function ServiceCard({ service: s }: { service: ServiceCardData }) {
 	return (
-		<Link
-			className="mh-card service-card"
-			to="/services/$slug"
-			params={{ slug: s.slug }}
-		>
+		<Link className="mh-card service-card" to="/services/$slug" params={{ slug: s.slug }}>
 			<span className="service-card__icon" aria-hidden>
 				<Icon name={s.icon as IconName} size={22} />
 			</span>
@@ -119,7 +113,8 @@ export function ServiceCard({ service: s }: { service: ServiceCardData }) {
 }
 
 /** Projects as an index: one row per platform, cover revealed on hover/focus. */
-type WorkRowData = Pick<ProjectCardData, "slug" | "title" | "category" | "summary"> & Partial<Pick<ProjectCardData, "year" | "tech" | "imageUrl">>;
+type WorkRowData = Pick<ProjectCardData, "slug" | "title" | "category" | "summary"> &
+	Partial<Pick<ProjectCardData, "year" | "tech" | "imageUrl">>;
 
 export function WorkIndex({ projects }: { projects: WorkRowData[] }) {
 	return (
@@ -134,7 +129,15 @@ export function WorkIndex({ projects }: { projects: WorkRowData[] }) {
 						</span>
 						<span className="work-row__stack">{pr.tech?.slice(0, 3).join(", ")}</span>
 						<span className="work-row__category">{pr.category}</span>
-						<img className="work-row__cover" src={projectCover({ slug: pr.slug, imageUrl: pr.imageUrl ?? "" })} alt="" loading="lazy" decoding="async" width={1200} height={630} />
+						<img
+							className="work-row__cover"
+							src={projectCover({ slug: pr.slug, imageUrl: pr.imageUrl ?? "" })}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							width={1200}
+							height={630}
+						/>
 					</Link>
 				</li>
 			))}
@@ -152,7 +155,7 @@ export function OfferList({ services }: { services: ServiceCardData[] }) {
 						<Icon name={s.icon as IconName} size={22} />
 						<span className="offer-row__title">{s.title}</span>
 						<span className="offer-row__summary">{s.summary}</span>
-						<span className="offer-row__price">{s.startingAt || "Ask for a quote"}</span>
+						<span className="offer-row__price">{s.startingAt || m.service_ask_quote()}</span>
 					</Link>
 				</li>
 			))}
@@ -186,12 +189,7 @@ export function PostList({ posts }: { posts: BlogCardData[] }) {
 				return (
 					<li key={p.slug}>
 						{p.locale === currentLocale ? (
-							<Link
-								className="post-row"
-								to="/blog/$slug"
-								params={{ slug: p.slug }}
-								lang={p.locale}
-							>
+							<Link className="post-row" to="/blog/$slug" params={{ slug: p.slug }} lang={p.locale}>
 								{inner}
 							</Link>
 						) : (

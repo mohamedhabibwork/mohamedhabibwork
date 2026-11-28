@@ -174,7 +174,9 @@
 	box-shadow: var(--shadow-raised);
 	opacity: 0;
 	transform: translateY(-50%) scale(0.96);
-	transition: opacity 0.18s ease, transform 0.18s ease;
+	transition:
+		opacity 0.18s ease,
+		transform 0.18s ease;
 	pointer-events: none;
 }
 @media (hover: hover) and (min-width: 900px) {

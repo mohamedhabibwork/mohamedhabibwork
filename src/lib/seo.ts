@@ -29,9 +29,7 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;
 
 export const absoluteUrl = (path: string) =>
-	path.startsWith("http")
-		? path
-		: `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+	path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 
 /** Absolute URL of `path` in `locale`: `/ar/blog` for Arabic, unprefixed English. */
 export const localizedUrl = (path: string, locale: Locale) =>
@@ -70,9 +68,7 @@ export function truncate(text: string, max = DESCRIPTION_MAX) {
 	const clean = text.replace(/\s+/g, " ").trim();
 	if (clean.length <= max) return clean;
 	const cut = clean.slice(0, max - 1);
-	const atWord = cut
-		.slice(0, cut.lastIndexOf(" "))
-		.replace(/[\s,;:.·—-]+$/, "");
+	const atWord = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.·—-]+$/, "");
 	return `${atWord || cut}…`;
 }
 
@@ -87,9 +83,7 @@ export function pageTitle(...candidates: string[]) {
 	if (fitting) return `${fitting}${suffix}`;
 	// Nothing fits: shorten the least specific candidate at a word boundary, keeping the brand.
 	const last = parts[parts.length - 1];
-	return last
-		? `${truncate(last, TITLE_MAX - suffix.length)}${suffix}`
-		: SITE_NAME;
+	return last ? `${truncate(last, TITLE_MAX - suffix.length)}${suffix}` : SITE_NAME;
 }
 
 type SeoImage = { url: string; width?: number; height?: number; alt?: string };
@@ -113,12 +107,8 @@ const articleMeta = ({
 	modifiedTime,
 	section,
 }: NonNullable<SeoInput["article"]>) => [
-	...(publishedTime
-		? [{ property: "article:published_time", content: publishedTime }]
-		: []),
-	...(modifiedTime
-		? [{ property: "article:modified_time", content: modifiedTime }]
-		: []),
+	...(publishedTime ? [{ property: "article:published_time", content: publishedTime }] : []),
+	...(modifiedTime ? [{ property: "article:modified_time", content: modifiedTime }] : []),
 	...(section ? [{ property: "article:section", content: section }] : []),
 	{ property: "article:author", content: AUTHOR.url },
 ];
@@ -187,10 +177,7 @@ export function seo({
 }
 
 /** BreadcrumbList JSON-LD in `locale` from `[name, path]` pairs, starting after Home. */
-export const breadcrumbs = (
-	locale: Locale,
-	...trail: [name: string, path: string][]
-) => ({
+export const breadcrumbs = (locale: Locale, ...trail: [name: string, path: string][]) => ({
 	"@context": "https://schema.org",
 	"@type": "BreadcrumbList",
 	itemListElement: [[m.nav_home({}, { locale }), "/"] as const, ...trail].map(

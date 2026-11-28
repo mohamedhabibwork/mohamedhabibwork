@@ -11,13 +11,7 @@ import {
 	portfolioHasArabic,
 	SERVICE_TEXT,
 } from "#/lib/localized";
-import {
-	absoluteUrl,
-	bothLocales,
-	hreflangLinks,
-	type LocalePaths,
-	localizedUrl,
-} from "#/lib/seo";
+import { absoluteUrl, bothLocales, hreflangLinks, type LocalePaths, localizedUrl } from "#/lib/seo";
 import type { Locale } from "#/paraglide/runtime";
 
 type SitemapPage = {
@@ -32,10 +26,7 @@ type SitemapUrl = Omit<SitemapPage, "path"> & {
 };
 
 /** One URL per language when the page is translated, each listing both; otherwise only English. */
-const pageUrls = (
-	{ path, ...page }: SitemapPage,
-	translated: boolean,
-): SitemapUrl[] =>
+const pageUrls = ({ path, ...page }: SitemapPage, translated: boolean): SitemapUrl[] =>
 	translated
 		? (["en", "ar"] as const).map((locale) => ({
 				...page,
@@ -86,20 +77,13 @@ export const Route = createFileRoute("/sitemap.xml")({
 					]),
 				);
 				const newest = (list: { updatedAt: Date }[]) =>
-					list.reduce(
-						(max, r) => (r.updatedAt > max ? r.updatedAt : max),
-						new Date(0),
-					);
+					list.reduce((max, r) => (r.updatedAt > max ? r.updatedAt : max), new Date(0));
 				const latest = newest([...rows, ...svc, ...posts]);
-				const projectArabic = (r: (typeof rows)[number]) =>
-					hasArabic(r, PROJECT_TEXT);
-				const serviceArabic = (r: (typeof svc)[number]) =>
-					hasArabic(r, SERVICE_TEXT);
+				const projectArabic = (r: (typeof rows)[number]) => hasArabic(r, PROJECT_TEXT);
+				const serviceArabic = (r: (typeof svc)[number]) => hasArabic(r, SERVICE_TEXT);
 				const translationSlug = (post: (typeof posts)[number]) =>
 					posts.find((p) =>
-						post.translationOf
-							? p.id === post.translationOf
-							: p.translationOf === post.id,
+						post.translationOf ? p.id === post.translationOf : p.translationOf === post.id,
 					)?.slug;
 				const urls: SitemapUrl[] = [
 					...pageUrls(
@@ -120,10 +104,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 						mostlyArabic(svc.map(serviceArabic)),
 					),
 					{
-						loc: localizedUrl(
-							"/blog",
-							dominantPostLocale(posts.map((p) => postLocale(p))),
-						),
+						loc: localizedUrl("/blog", dominantPostLocale(posts.map((p) => postLocale(p)))),
 						lastmod: newest(posts),
 						priority: "0.8",
 					},

@@ -1,7 +1,6 @@
 import { createTransport, type Transporter } from "nodemailer";
 
-const esc = (s: string) =>
-	s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Strips CR/LF so visitor input can't inject headers via the subject. */
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 
@@ -41,15 +40,14 @@ export async function notifyOwnerOfPayment(p: PaymentNotice): Promise<boolean> {
 	const to = process.env.CONTACT_TO;
 	const smtp = mailTransport();
 	if (!smtp || !from || !to) {
-		console.warn(
-			"Payment email skipped: SMTP_* env, MAIL_FROM or CONTACT_TO not configured",
-		);
+		console.warn("Payment email skipped: SMTP_* env, MAIL_FROM or CONTACT_TO not configured");
 		return false;
 	}
 	const who = p.payerName || p.payerEmail || "A customer";
-	const subject = oneLine(
-		`Paid: ${p.currency} ${p.amount} for ${p.service} — ${who}`,
-	).slice(0, 200);
+	const subject = oneLine(`Paid: ${p.currency} ${p.amount} for ${p.service} — ${who}`).slice(
+		0,
+		200,
+	);
 	const lines = [
 		`${who}${p.payerEmail ? ` <${p.payerEmail}>` : ""} paid ${p.currency} ${p.amount} for "${p.service}" via PayPal.`,
 		p.notes ? `\nThey want to discuss:\n${p.notes}` : "",
@@ -70,10 +68,7 @@ ${p.notes ? `<p>They want to discuss:</p><blockquote style="border-left:3px soli
 		});
 		return true;
 	} catch (error) {
-		console.error(
-			"Payment email failed:",
-			error instanceof Error ? error.message : error,
-		);
+		console.error("Payment email failed:", error instanceof Error ? error.message : error);
 		return false;
 	}
 }
@@ -90,25 +85,19 @@ type ContactMessage = {
  * Emails a new contact-form message to the owner from MAIL_FROM.
  * Never throws: the message is already saved, so a mail failure is logged, not shown to the visitor.
  */
-export async function notifyOwnerOfMessage(
-	msg: ContactMessage,
-): Promise<boolean> {
+export async function notifyOwnerOfMessage(msg: ContactMessage): Promise<boolean> {
 	const from = process.env.MAIL_FROM;
 	const to = process.env.CONTACT_TO;
 	const smtp = mailTransport();
 	if (!smtp || !from || !to) {
-		console.warn(
-			"Contact email skipped: SMTP_* env, MAIL_FROM or CONTACT_TO not configured",
-		);
+		console.warn("Contact email skipped: SMTP_* env, MAIL_FROM or CONTACT_TO not configured");
 		return false;
 	}
 	const tag = msg.serviceTitle ? `[${msg.serviceTitle}] ` : "";
 	const subject = oneLine(
 		`${tag}New message from ${msg.name}${msg.subject ? `: ${msg.subject}` : ""}`,
 	).slice(0, 200);
-	const serviceLine = msg.serviceTitle
-		? `Service: ${msg.serviceTitle}\n\n`
-		: "";
+	const serviceLine = msg.serviceTitle ? `Service: ${msg.serviceTitle}\n\n` : "";
 	const text = `${serviceLine}${msg.name} <${msg.email}> wrote:\n\n${msg.body}\n\n— Sent from the contact form. Reply to answer directly.`;
 	const html = `${msg.serviceTitle ? `<p>Service: <strong>${esc(msg.serviceTitle)}</strong></p>` : ""}<p><strong>${esc(msg.name)}</strong> &lt;<a href="mailto:${esc(msg.email)}">${esc(msg.email)}</a>&gt; wrote:</p>
 <blockquote style="border-left:3px solid #c2f852;margin:0;padding:8px 16px;white-space:pre-wrap">${esc(msg.body)}</blockquote>

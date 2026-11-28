@@ -17,7 +17,10 @@ if (config?.apiKey) {
 
 self.addEventListener("notificationclick", (event) => {
 	event.notification.close();
-	const target = event.notification.data?.url || event.notification.data?.FCM_MSG?.notification?.click_action || "/";
+	const target =
+		event.notification.data?.url ||
+		event.notification.data?.FCM_MSG?.notification?.click_action ||
+		"/";
 	// Only open pages on this site.
 	const url = new URL(target, self.location.origin);
 	event.waitUntil(clients.openWindow(url.origin === self.location.origin ? url.href : "/"));

@@ -1,6 +1,6 @@
 """Generate the MH design system's component previews, guidelines, types, cover and test harness.
 
-Hand-written sources: project/tokens.json, project/components/bundle.{js,css}.
+Hand-written sources: project/tokens.json, project/components/bundle.{js,css}, and the specs here and in components_*.py.
 Run: python3 build_ds.py  → writes project/components/<Comp>/{preview.html,README.md},
 project/components/index.d.ts, project/components/Cover/preview.html, and _test/index.html
 (a local page that renders every preview with a compiled tokens.css).
@@ -15,6 +15,8 @@ COMP = P / "components"
 
 # name: (group, height, summary + guidelines markdown, props d.ts body, demo JS returning an element)
 C = {}
+# name: layout width in px for previews that need a desktop frame (Pages default to 1280)
+WIDE = {}
 
 
 def comp(name, group, height, readme, props, demo):
@@ -478,6 +480,7 @@ h(M.CodeBlock,{prompt:true,code:"# scaffold a resource\\nbun run make:module cou
 
 exec(open(ROOT / "components_more.py").read())
 exec(open(ROOT / "components_cv.py").read())
+exec(open(ROOT / "components_site.py").read())
 
 PREVIEW = """<!-- @dsCard group="{group}" height={height} -->
 <div class="mh-pv-single"><section class="mh-pv"><div class="mh-pv__toggle" id="t"></div><div id="d"></div></section></div>
@@ -506,7 +509,7 @@ def write_components():
             continue
         d = COMP / name
         d.mkdir(parents=True, exist_ok=True)
-        (d / "preview.html").write_text(PREVIEW.format(group=group, height=height + 56, demo=demo).replace(" -->", " width=1280 -->" if group == "Pages" else " -->", 1))
+        (d / "preview.html").write_text(PREVIEW.format(group=group, height=height + 56, demo=demo).replace(" -->", f" width={WIDE.get(name, 1280)} -->" if group == "Pages" or name in WIDE else " -->", 1))
         (d / "README.md").write_text(f"# {name}\n\n{readme}\n")
         body = re.sub(r"name: \"check\"[^;]*;", "name: IconName;", props) if name == "Icon" else props
         dts.append(f"export interface {name}Props {{\n{body}\n}}")
@@ -545,7 +548,7 @@ def test_harness():
                 lines.append(f"  --{tok['name']}: {css_v(v)};")
         blocks.append(sel + " {\n" + "\n".join(lines) + "\n}")
     root = []
-    for fam in ("spacing", "radius", "zIndex"):
+    for fam in ("spacing", "radius", "zIndex", "duration", "easing", "fluid"):
         for tok in t[fam]["tokens"]:
             root.append(f"  --{tok['name']}: {tok['value']};")
     for k, v in t["type"]["families"].items():
@@ -557,9 +560,9 @@ def test_harness():
     out.mkdir(exist_ok=True)
     (out / "tokens.css").write_text("\n".join(blocks))
     frames = "\n".join(
-        f'<h2>{n}</h2><iframe src="frame.html?c={n}" style="width:100%;height:{C[n][1] + 56}px;border:1px solid #888"></iframe>'
+        f'<h2>{n}</h2><iframe title="{n} preview" src="frame.html?c={n}" style="width:100%;height:{C[n][1] + 56}px;border:1px solid #888"></iframe>'
         for n in C)
-    (out / "index.html").write_text(f"<!doctype html><meta charset=utf-8><title>MH previews</title><body style='font-family:sans-serif;background:#555;color:#fff;margin:16px'>{frames}")
+    (out / "index.html").write_text(f"<!doctype html><meta charset=utf-8><title>MH previews</title><body style='font-family:sans-serif;background:#555;color:#fff;margin:16px'>{frames}</body>")
     (out / "frame.html").write_text("""<!doctype html><html data-theme="dark"><meta charset=utf-8>
 <link rel=stylesheet href="tokens.css"><link rel=stylesheet href="../project/components/bundle.css">
 <style>html,body{margin:0;height:100%}</style>

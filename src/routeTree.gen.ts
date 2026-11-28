@@ -19,6 +19,7 @@ import { Route as SiteDotwebmanifestRouteImport } from './routes/site[.]webmanif
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminBlogRouteImport } from './routes/admin/blog'
 import { Route as AdminExperienceRouteImport } from './routes/admin/experience'
 import { Route as AdminMessagesRouteImport } from './routes/admin/messages'
 import { Route as AdminPaymentsRouteImport } from './routes/admin/payments'
@@ -87,6 +88,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminBlogRoute = AdminBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminExperienceRoute = AdminExperienceRouteImport.update({
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/experience': typeof AdminExperienceRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/experience': typeof AdminExperienceRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/rss.xml': typeof RssDotxmlRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/experience': typeof AdminExperienceRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/payments': typeof AdminPaymentsRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
+    | '/admin/blog'
     | '/admin/experience'
     | '/admin/messages'
     | '/admin/payments'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
+    | '/admin/blog'
     | '/admin/experience'
     | '/admin/messages'
     | '/admin/payments'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/rss.xml'
     | '/site.webmanifest'
     | '/sitemap.xml'
+    | '/admin/blog'
     | '/admin/experience'
     | '/admin/messages'
     | '/admin/payments'
@@ -466,6 +478,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/blog': {
+      id: '/admin/blog'
+      path: '/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AdminBlogRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/experience': {
@@ -636,6 +655,7 @@ const SiteRouteRouteWithChildren = SiteRouteRoute._addFileChildren(
 )
 
 interface AdminRouteRouteChildren {
+  AdminBlogRoute: typeof AdminBlogRoute
   AdminExperienceRoute: typeof AdminExperienceRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
@@ -649,6 +669,7 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminBlogRoute: AdminBlogRoute,
   AdminExperienceRoute: AdminExperienceRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,

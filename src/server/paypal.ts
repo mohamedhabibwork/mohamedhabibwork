@@ -27,8 +27,7 @@ export const paypalEnv = (): PayPalEnv =>
 	process.env.PAYPAL_ENV === "sandbox" ? "sandbox" : "live";
 
 const setting = (name: "CLIENT_ID" | "CLIENT_SECRET" | "WEBHOOK_ID") =>
-	process.env[`PAYPAL_${paypalEnv().toUpperCase()}_${name}`]?.trim() ||
-	undefined;
+	process.env[`PAYPAL_${paypalEnv().toUpperCase()}_${name}`]?.trim() || undefined;
 
 /** What the browser needs to render the buttons for the active app, or null when it isn't configured. */
 export function paypalPublicConfig(): {
@@ -36,20 +35,15 @@ export function paypalPublicConfig(): {
 	env: PayPalEnv;
 } | null {
 	const clientId = setting("CLIENT_ID");
-	return clientId && setting("CLIENT_SECRET")
-		? { clientId, env: paypalEnv() }
-		: null;
+	return clientId && setting("CLIENT_SECRET") ? { clientId, env: paypalEnv() } : null;
 }
 
 function config() {
 	const clientId = setting("CLIENT_ID");
 	const secret = setting("CLIENT_SECRET");
-	if (!clientId || !secret)
-		throw new PayPalError(`PayPal (${paypalEnv()}) is not configured`, 503);
+	if (!clientId || !secret) throw new PayPalError(`PayPal (${paypalEnv()}) is not configured`, 503);
 	const base =
-		paypalEnv() === "sandbox"
-			? "https://api-m.sandbox.paypal.com"
-			: "https://api-m.paypal.com";
+		paypalEnv() === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 	return { clientId, secret, base };
 }
 
@@ -95,9 +89,7 @@ async function call<T>(
 	};
 	if (!res.ok) {
 		const issue = data.details?.[0]?.issue ?? data.message ?? "request failed";
-		console.error(
-			`PayPal ${init.method} ${path} → ${res.status} ${issue} (debug id ${debugId})`,
-		);
+		console.error(`PayPal ${init.method} ${path} → ${res.status} ${issue} (debug id ${debugId})`);
 		throw new PayPalError(issue, res.status, debugId);
 	}
 	return data;
@@ -193,10 +185,7 @@ const WEBHOOK_HEADERS = {
 } as const;
 
 /** Asks PayPal whether a webhook delivery is genuine (signed for the active app's webhook id). */
-export async function verifyWebhook(
-	headers: Headers,
-	event: unknown,
-): Promise<boolean> {
+export async function verifyWebhook(headers: Headers, event: unknown): Promise<boolean> {
 	const webhookId = setting("WEBHOOK_ID");
 	if (!webhookId) {
 		console.error(
@@ -205,10 +194,7 @@ export async function verifyWebhook(
 		return false;
 	}
 	const fields = Object.fromEntries(
-		Object.entries(WEBHOOK_HEADERS).map(([key, header]) => [
-			key,
-			headers.get(header) ?? "",
-		]),
+		Object.entries(WEBHOOK_HEADERS).map(([key, header]) => [key, headers.get(header) ?? ""]),
 	);
 	if (Object.values(fields).some((v) => !v)) return false;
 	const result = await call<{ verification_status: string }>(

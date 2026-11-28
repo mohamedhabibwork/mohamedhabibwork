@@ -37,17 +37,16 @@ type Notice = { variant: "success" | "danger" | "info"; text: string } | null;
 /** Dashboard card that subscribes this browser to new-message and payment alerts. */
 export function AdminNotifications() {
 	const [status, setStatus] = useState<Status | null>(null);
-	const [token, setToken] = useState<string | null>(null);
+	const [token, setToken] = useState<string | null>(() =>
+		typeof window === "undefined" ? null : readToken(),
+	);
 	const [busy, setBusy] = useState<"enable" | "disable" | "test" | null>(null);
 	const [notice, setNotice] = useState<Notice>(null);
-	const [denied, setDenied] = useState(false);
+	const [denied, setDenied] = useState(
+		() => typeof Notification !== "undefined" && Notification.permission === "denied",
+	);
 
 	useEffect(() => {
-		setToken(readToken());
-		setDenied(
-			typeof Notification !== "undefined" &&
-				Notification.permission === "denied",
-		);
 		getPushStatus()
 			.then(setStatus)
 			.catch(() =>
@@ -64,9 +63,7 @@ export function AdminNotifications() {
 		try {
 			const t = await enablePushNotifications();
 			if (!t) {
-				const blocked =
-					typeof Notification !== "undefined" &&
-					Notification.permission === "denied";
+				const blocked = typeof Notification !== "undefined" && Notification.permission === "denied";
 				setDenied(blocked);
 				setNotice({
 					variant: "danger",
@@ -150,13 +147,11 @@ export function AdminNotifications() {
 	return (
 		<Card title="Notifications">
 			<p style={{ marginTop: 0 }}>
-				Get a push notification on this device for new contact messages and
-				completed payments.
+				Get a push notification on this device for new contact messages and completed payments.
 			</p>
 			{status && !status.configured && (
 				<Alert variant="warning">
-					Server isn't set up for push yet: add the FIREBASE_SERVICE_ACCOUNT
-					secret.
+					Server isn't set up for push yet: add the FIREBASE_SERVICE_ACCOUNT secret.
 				</Alert>
 			)}
 			{!isFirebaseConfigured && (
@@ -166,8 +161,8 @@ export function AdminNotifications() {
 			)}
 			{denied && !token && (
 				<Alert variant="warning">
-					Notifications are blocked for this site. Allow them in your browser's
-					site settings, then try again.
+					Notifications are blocked for this site. Allow them in your browser's site settings, then
+					try again.
 				</Alert>
 			)}
 			{notice && (

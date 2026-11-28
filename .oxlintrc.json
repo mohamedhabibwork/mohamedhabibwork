@@ -1,0 +1,27 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"rules": {
+		"jsx-a11y/prefer-tag-over-role": "off",
+		"react/react-in-jsx-scope": "off",
+		"unicorn/consistent-function-scoping": "off",
+		"unicorn/prefer-add-event-listener": "off"
+	},
+	"env": {
+		"builtin": true,
+		"browser": true,
+		"node": true
+	},
+	"ignorePatterns": [
+		"src/paraglide/**",
+		"src/routeTree.gen.ts",
+		"brand/**",
+		"drizzle/**",
+		".output/**",
+		".tanstack/**"
+	]
+}

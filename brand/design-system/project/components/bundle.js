@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"MH","components":[{"name":"ThemeToggle"},{"name":"Button"},{"name":"IconButton"},{"name":"Badge"},{"name":"Avatar"},{"name":"AvatarGroup"},{"name":"Card"},{"name":"StatCard"},{"name":"ProgressBar"},{"name":"Stepper"},{"name":"Timeline"},{"name":"Tabs"},{"name":"Pagination"},{"name":"Breadcrumb"},{"name":"Navbar"},{"name":"Input"},{"name":"Textarea"},{"name":"Select"},{"name":"SearchInput"},{"name":"OtpInput"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"Switch"},{"name":"Alert"},{"name":"Toast"},{"name":"Modal"},{"name":"Tooltip"},{"name":"Spinner"},{"name":"Skeleton"},{"name":"EmptyState"},{"name":"DataTable"},{"name":"CodeBlock"},{"name":"SegmentedControl"},{"name":"LanguageSwitch"},{"name":"Hero"},{"name":"SectionHeading"},{"name":"ProjectCard"},{"name":"ServiceCard"},{"name":"Testimonial"},{"name":"SkillMeter"},{"name":"Chip"},{"name":"ChipList"},{"name":"SocialLinks"},{"name":"CtaBand"},{"name":"Footer"},{"name":"PostCard"},{"name":"Divider"},{"name":"Kbd"},{"name":"Banner"},{"name":"AppShell"},{"name":"Sidebar"},{"name":"Topbar"},{"name":"DropdownMenu"},{"name":"Drawer"},{"name":"Accordion"},{"name":"Slider"},{"name":"FileDrop"},{"name":"TagInput"},{"name":"DescriptionList"},{"name":"ActivityFeed"},{"name":"BarChart"},{"name":"Sparkline"},{"name":"Toolbar"},{"name":"BulkActionBar"},{"name":"CommandPalette"},{"name":"RangeSlider"},{"name":"Carousel"},{"name":"FormSection"},{"name":"NumberInput"},{"name":"PasswordInput"},{"name":"PhoneInput"},{"name":"DateRangeField"},{"name":"Rating"},{"name":"SwatchPicker"},{"name":"RichTextEditor"},{"name":"PhotoUpload"},{"name":"SectionEditor"},{"name":"RepeatableList"},{"name":"CompletenessMeter"},{"name":"TemplatePicker"},{"name":"CvPreview"},{"name":"PortfolioPage"},{"name":"AdminDashboardPage"},{"name":"SignInPage"},{"name":"CvBuilderPage"}]} */
+/* @ds-bundle: {"format":4,"namespace":"MH","components":[{"name":"ThemeToggle"},{"name":"Button"},{"name":"IconButton"},{"name":"Badge"},{"name":"Avatar"},{"name":"AvatarGroup"},{"name":"Card"},{"name":"StatCard"},{"name":"ProgressBar"},{"name":"Stepper"},{"name":"Timeline"},{"name":"Tabs"},{"name":"Pagination"},{"name":"Breadcrumb"},{"name":"Navbar"},{"name":"Input"},{"name":"Textarea"},{"name":"Select"},{"name":"SearchInput"},{"name":"OtpInput"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"Switch"},{"name":"Alert"},{"name":"Toast"},{"name":"Modal"},{"name":"Tooltip"},{"name":"Spinner"},{"name":"Skeleton"},{"name":"EmptyState"},{"name":"DataTable"},{"name":"CodeBlock"},{"name":"SegmentedControl"},{"name":"LanguageSwitch"},{"name":"Hero"},{"name":"SectionHeading"},{"name":"ProjectCard"},{"name":"ServiceCard"},{"name":"Testimonial"},{"name":"SkillMeter"},{"name":"Chip"},{"name":"ChipList"},{"name":"SocialLinks"},{"name":"CtaBand"},{"name":"Footer"},{"name":"PostCard"},{"name":"Intro"},{"name":"Facts"},{"name":"PageHead"},{"name":"WorkIndex"},{"name":"OfferList"},{"name":"PostList"},{"name":"Availability"},{"name":"SpecPanel"},{"name":"Divider"},{"name":"Kbd"},{"name":"Banner"},{"name":"AppShell"},{"name":"Sidebar"},{"name":"Topbar"},{"name":"DropdownMenu"},{"name":"Drawer"},{"name":"Accordion"},{"name":"Slider"},{"name":"FileDrop"},{"name":"TagInput"},{"name":"DescriptionList"},{"name":"ActivityFeed"},{"name":"BarChart"},{"name":"Sparkline"},{"name":"Toolbar"},{"name":"BulkActionBar"},{"name":"CommandPalette"},{"name":"RangeSlider"},{"name":"Carousel"},{"name":"FormSection"},{"name":"NumberInput"},{"name":"PasswordInput"},{"name":"PhoneInput"},{"name":"DateRangeField"},{"name":"Rating"},{"name":"SwatchPicker"},{"name":"RichTextEditor"},{"name":"PhotoUpload"},{"name":"SectionEditor"},{"name":"RepeatableList"},{"name":"CompletenessMeter"},{"name":"TemplatePicker"},{"name":"CvPreview"},{"name":"PortfolioPage"},{"name":"AdminDashboardPage"},{"name":"SignInPage"},{"name":"CvBuilderPage"}]} */
 (function () {
   "use strict";
   var R = function () { return window.React; };
@@ -832,29 +832,104 @@
 
   /* ══════ Page compositions ══════ */
   var DEMO_LINKS = [{ label: "Work" }, { label: "Services" }, { label: "Writing" }, { label: "About" }];
+  /* ══════ Site: editorial rows, as shipped on mohamedhabib.work ══════ */
+  function Intro(p) {
+    return h("section", { className: cx("mh-intro", p.className) },
+      h("div", null,
+        h("h1", { className: "mh-intro__title" }, p.title),
+        p.lead ? h("p", { className: "mh-intro__lead" }, p.lead) : null,
+        p.actions ? h("div", { className: "mh-intro__actions" }, p.actions) : null),
+      p.now && p.now.length ? h("dl", { className: "mh-now" }, p.now.map(function (n) {
+        return h("div", { key: n.label }, h("dt", null, n.label), h("dd", { className: n.live ? "mh-now__live" : undefined }, n.value));
+      })) : null);
+  }
+  function Facts(p) {
+    return h("dl", { className: cx("mh-facts", p.className), "aria-label": p.label || "Highlights" }, (p.items || []).map(function (f) {
+      return h("div", { key: f.label }, h("dt", null, f.label), h("dd", null, f.value));
+    }));
+  }
+  function PageHead(p) {
+    return h("header", { className: cx("mh-pagehead", p.className) },
+      h(p.as || "h2", { className: "mh-pagehead__title" }, p.title),
+      p.action || null,
+      p.description ? h("p", { className: "mh-pagehead__desc" }, p.description) : null);
+  }
+  function WorkIndex(p) {
+    useAssets();
+    return h("ul", { className: cx("mh-rows", p.className), "aria-label": p.label }, (p.items || []).map(function (w) {
+      var cover = w.cover || imageAsset(w.coverAsset);
+      return h("li", { key: w.title },
+        h("a", { className: "mh-workrow", href: w.href || "#" },
+          h("span", { className: "mh-workrow__year" }, w.year),
+          h("span", { className: "mh-workrow__main" },
+            h("span", { className: "mh-workrow__title" }, w.title),
+            w.summary ? h("span", { className: "mh-workrow__summary" }, w.summary) : null),
+          h("span", { className: "mh-workrow__stack" }, (w.stack || []).slice(0, 3).join(", ")),
+          h("span", { className: "mh-workrow__category" }, w.category),
+          cover ? h("img", { className: "mh-workrow__cover", src: cover, alt: "", loading: "lazy", decoding: "async" }) : null));
+    }));
+  }
+  function OfferList(p) {
+    return h("ul", { className: cx("mh-rows", p.className), "aria-label": p.label }, (p.items || []).map(function (s) {
+      return h("li", { key: s.title },
+        h("a", { className: "mh-offerrow", href: s.href || "#" },
+          h(Icon, { name: s.icon || "code", size: 22 }),
+          h("span", { className: "mh-offerrow__title" }, s.title),
+          h("span", { className: "mh-offerrow__summary" }, s.summary),
+          h("span", { className: "mh-offerrow__price" }, s.price || p.quoteLabel || "Ask for a quote")));
+    }));
+  }
+  function PostList(p) {
+    return h("ul", { className: cx("mh-rows", p.className), "aria-label": p.label }, (p.items || []).map(function (a) {
+      return h("li", { key: a.title },
+        h("a", { className: "mh-postrow", href: a.href || "#", lang: a.lang, dir: a.dir },
+          h("span", { className: "mh-postrow__meta" }, a.date ? h("time", null, a.date) : null, a.readTime ? h("span", null, a.readTime) : null, a.tag ? h("span", { style: { color: "var(--accent-text)" } }, a.tag) : null),
+          h("span", { className: "mh-postrow__title", dir: a.dir }, a.title),
+          a.excerpt ? h("span", { className: "mh-postrow__excerpt", dir: a.dir }, a.excerpt) : null));
+    }));
+  }
+  function Availability(p) {
+    return h("span", { className: cx("mh-avail", p.className) }, h("span", { className: "mh-avail__dot", "aria-hidden": true }), p.children || p.label || "Available for new projects");
+  }
+  function SpecPanel(p) {
+    return h("aside", { className: cx("mh-spec", p.className), "aria-label": p.label || "Details" },
+      p.price ? h("div", null, h("div", { className: "mh-spec__price" }, p.price), p.priceNote ? h("div", { className: "mh-spec__note" }, p.priceNote) : null) : null,
+      p.items && p.items.length ? h("dl", null, p.items.map(function (it) { return h("div", { key: it.label }, h("dt", null, it.label), h("dd", null, it.value)); })) : null,
+      p.actions ? h("div", { className: "mh-spec__actions" }, p.actions) : null);
+  }
+
+  /* Real content from mohamedhabib.work (scripts/seed.ts), so the reference page never drifts from the site. */
+  var SITE_LINKS = [{ label: "Projects" }, { label: "Services" }, { label: "Blog" }, { label: "About" }, { label: "Contact" }];
+  var SITE_WORK = [
+    { year: "2021–2023", title: "TOO APP", category: "Transportation", stack: ["Laravel", "GoLang", "MySQL"], summary: "Full-stack ride-hailing platform with real-time GPS tracking, payment gateways, driver management and ERP/CRM." },
+    { year: "2024–2025", title: "Team1", category: "Healthcare", stack: ["Laravel", "Node.js", "MySQL"], summary: "Healthcare transport coordination with real-time emergency dispatch, medical team chat and patient tracking." },
+    { year: "2022", title: "Mappy", category: "Navigation", stack: ["ASP.NET", "React", "PostgreSQL"], summary: "Custom mapping engine with navigation, location services, route optimisation and enterprise mapping APIs." },
+    { year: "2024", title: "Saudi Portfolio", category: "International", stack: ["Node.js", "React", "Python"], summary: "Ensany (healthcare), Qaff (culture), Mozn (weather) and Cashback (rewards) for the Saudi market." }
+  ];
+  var SITE_OFFERS = [
+    { icon: "phone", title: "1-hour technical consultation", price: "$100 / hour", summary: "A focused one-hour video call on your architecture, stack, scaling or hiring questions — with written follow-up notes." },
+    { icon: "code", title: "Full stack web development", summary: "End-to-end web platforms: APIs, dashboards and customer-facing apps built to scale." },
+    { icon: "map-pin", title: "Real-time tracking & dispatch", summary: "Live GPS tracking, dispatch and notifications for fleets, rides, deliveries and field teams." },
+    { icon: "zap", title: "Payment gateway integration", summary: "Secure payments with Fawry, Paymob, PayPal and Stripe, including reconciliation and payouts." }
+  ];
   function PortfolioPage(p) {
     return h("div", { className: "mh-page-site" },
-      h(Navbar, { logoSize: 28, links: DEMO_LINKS, active: "Work", action: h("div", { className: "mh-row", style: { gap: 8 } }, h(ThemeToggle, { persist: p.persistTheme }), h(Button, { size: "sm" }, "Let's talk")) }),
-      h(Hero, { eyebrow: "Tech Lead · Cairo / Remote", title: "I build platforms that", highlight: "ship.", lead: "Twelve years turning product ideas into reliable systems: clean architecture, one mutation pipeline, web and mobile from one API.",
-        actions: [h(Button, { key: 1, size: "lg", trailingIcon: "arrow-right" }, "See my work"), h(Button, { key: 2, size: "lg", variant: "outline", leadingIcon: "download" }, "Résumé")] }),
-      h("div", { className: "mh-grid-4" }, h(StatCard, { label: "Years shipping", value: "12" }), h(StatCard, { label: "Products launched", value: "30+" }), h(StatCard, { label: "Test coverage", value: "82%", delta: "+4 pts", trend: "up" }), h(StatCard, { label: "Team led", value: "14" })),
-      h("section", null, h(SectionHeading, { eyebrow: "Selected work", title: "Case studies", action: h(Button, { variant: "ghost", trailingIcon: "arrow-right" }, "All projects") }),
-        h("div", { className: "mh-grid-3" },
-          h(ProjectCard, { category: "EdTech", year: "2026", title: "LEAP platform", imageAsset: "project-leap", description: "LMS and professional network in English and Arabic.", tags: ["Bun", "Elysia", "Flutter"] }),
-          h(ProjectCard, { category: "Fintech", year: "2024", title: "Ledger core", imageAsset: "project-ledger", description: "Double-entry ledger with audit trails and idempotent writes.", tags: ["Postgres", "Go"] }),
-          h(ProjectCard, { category: "SaaS", year: "2023", title: "Ops console", imageAsset: "project-console", description: "Admin and analytics for a multi-tenant B2B product.", tags: ["React", "Laravel"] }))),
-      h("section", null, h(SectionHeading, { eyebrow: "Services", title: "How I can help" }),
-        h("div", { className: "mh-grid-3" },
-          h(ServiceCard, { icon: "layers", title: "Architecture", description: "Systems that survive the second year.", points: ["Domain modelling", "Clean layers", "ADRs"] }),
-          h(ServiceCard, { icon: "users", title: "Technical leadership", description: "Teams that ship calmly.", points: ["Hiring loops", "Code review culture", "Roadmaps"] }),
-          h(ServiceCard, { icon: "zap", title: "MVP builds", description: "From idea to production in weeks.", points: ["Web + mobile", "CI/CD", "Observability"] }))),
+      h(Navbar, { logoSize: 28, links: SITE_LINKS, active: "Projects", action: h("div", { className: "mh-row", style: { gap: 8 } }, h(ThemeToggle, { persist: p.persistTheme }), h(Button, { size: "sm" }, "Hire me")) }),
+      h("div", null,
+        h(Intro, { title: "Senior Full-Stack Engineer & team leader.", lead: "Microservices, cloud-native and scalable systems — from product requirements to production.",
+          actions: [h(Button, { key: 1, size: "lg", trailingIcon: "arrow-right" }, "See my work"), h(Button, { key: 2, size: "lg", variant: "outline", leadingIcon: "download" }, "Download CV")],
+          now: [{ label: "Currently", value: "Senior Full Stack Developer at BlackStone eIT" }, { label: "Based in", value: "Cairo, Egypt · Remote worldwide" }, { label: "Availability", value: "Open to cloud-native, high-impact products · replies within 24 hours", live: true }] }),
+        h(Facts, { items: [{ label: "Years experience", value: "7+" }, { label: "Projects delivered", value: "50+" }, { label: "Industries served", value: "6+" }, { label: "Delivery success", value: "95%" }] })),
+      h("section", null, h(PageHead, { title: "Projects", description: "Platforms I've built and led across transportation, healthcare, fintech and more.", action: h(Button, { variant: "ghost", trailingIcon: "arrow-right" }, "All 8 projects") }),
+        h(WorkIndex, { label: "Selected work", items: SITE_WORK })),
+      h("section", null, h(PageHead, { title: "Services", action: h(Button, { variant: "ghost", trailingIcon: "arrow-right" }, "All services") }),
+        h(OfferList, { label: "Services", items: SITE_OFFERS })),
       h("div", { className: "mh-grid-2" },
-        h("section", null, h(SectionHeading, { eyebrow: "Experience", title: "Career" }), h(Timeline, { items: [{ meta: "2024 — now", title: "Tech Lead, LEAP" }, { meta: "2020 — 2024", title: "Senior Full-Stack Developer" }, { meta: "2014 — 2020", title: "Full-Stack Developer" }] })),
-        h("section", null, h(SectionHeading, { eyebrow: "Skills", title: "Toolbox" }), h(SkillMeter, { skills: [{ name: "TypeScript", level: 5 }, { name: "PHP / Laravel", level: 5 }, { name: "Postgres", level: 4 }, { name: "Flutter", level: 4 }, { name: "DevOps", level: 4 }] }))),
-      h(Testimonial, { quote: "Mohamed turned a tangle of services into a platform the whole team understands. We ship twice as often with half the incidents.", name: "Sara Ali", role: "CTO, LEAP" }),
-      h(CtaBand, { title: "Have a project in mind?", description: "I reply within a day.", action: h(Button, { size: "lg", trailingIcon: "send" }, "Get in touch") }),
-      h(Footer, { blurb: "Tech lead building reliable platforms for web and mobile.", columns: [{ title: "Site", links: DEMO_LINKS }, { title: "Elsewhere", links: [{ label: "GitHub" }, { label: "LinkedIn" }] }, { title: "Contact", links: [{ label: "Email" }, { label: "Book a call" }] }],
-        end: h(SocialLinks, { links: [{ label: "GitHub", icon: "github" }, { label: "LinkedIn", icon: "linkedin" }, { label: "Email", icon: "mail" }] }) }));
+        h("section", null, h(SectionHeading, { eyebrow: "Career", title: "Experience" }), h(Timeline, { items: [{ meta: "Sep 2025 — Present", title: "Senior Full Stack Developer, BlackStone eIT" }, { meta: "Sep 2024 — Aug 2025", title: "Senior Full Stack Developer & Team Leader, Mugsult" }, { meta: "Feb 2024 — Aug 2024", title: "Full Stack Engineer, Code700" }, { meta: "May 2023 — Feb 2024", title: "Back End Developer · Team Lead, Enjoy Driving" }] })),
+        h("section", null, h(SectionHeading, { eyebrow: "Toolbox", title: "Skills" }), h(ChipList, { label: "Skills", items: ["PHP & Laravel", ".NET Core / C#", "Node.js", "GoLang", "React", "Vue.js / Nuxt", "PostgreSQL", "MySQL", "Redis", "Docker", "Kubernetes", "AWS", "Microservices", "Payment gateways", "ERP/CRM"] }))),
+      h(CtaBand, { title: "Let's build something", description: "Replies within 24 hours.", action: h(Button, { size: "lg", trailingIcon: "send" }, "Send message") }),
+      h(Footer, { blurb: "Tech lead and full-stack engineer building reliable products for teams across the Middle East and Europe.", legal: "© " + new Date().getFullYear() + " Mohamed Habib. All rights reserved.", columns: [{ title: "Explore", links: SITE_LINKS }, { title: "Connect", links: [{ label: "GitHub" }, { label: "LinkedIn" }, { label: "WhatsApp" }] }],
+        end: h(Availability, null, "Available for new projects") }));
   }
   var ADMIN_NAV = [
     { items: [{ label: "Dashboard", icon: "home" }, { label: "Projects", icon: "briefcase", count: 3 }, { label: "Posts", icon: "edit" }, { label: "Messages", icon: "mail", count: 12 }] },
@@ -887,7 +962,7 @@
       h("div", { className: "mh-auth__art" }, h(Logo, { size: 30 }), h("p", { className: "mh-auth__quote" }, "Build calm systems. Ship often."), MARK_SVG("mh-auth__shape")),
       h("form", { className: "mh-auth__form", onSubmit: function (e) { e.preventDefault(); } },
         h("div", { className: "mh-row mh-row--between" }, h("h1", { className: "mh-auth__title" }, "Sign in"), h(ThemeToggle, { persist: p.persistTheme })),
-        h("p", { className: "mh-auth__sub" }, "Admin console for habib.dev"),
+        h("p", { className: "mh-auth__sub" }, "Admin console for mohamedhabib.work"),
         h(Input, { label: "Email", type: "email", leadingIcon: "mail", placeholder: "you@company.com", autoComplete: "email" }),
         h(Input, { label: "Password", type: "password", placeholder: "••••••••", autoComplete: "current-password" }),
         h("div", { className: "mh-row mh-row--between" }, h(Checkbox, { label: "Remember me" }), h("a", { className: "mh-link", href: "#", style: { fontSize: 14 } }, "Forgot password?")),
@@ -1134,14 +1209,14 @@
       }));
   }
   var SAMPLE_CV = {
-    name: "Mohamed Habib", title: "Tech Lead", photoAsset: "profile", email: "hello@habib.dev", phone: "+20 10 0000 0000", location: "Cairo, Egypt", website: "habib.dev",
-    summary: "Tech lead with 12 years building reliable platforms for web and mobile. I design clean architectures, lead calm teams and ship bilingual products.",
+    name: "Mohamed Habib", title: "Senior Full-Stack Engineer & Team Leader", photoAsset: "profile", location: "Cairo, Egypt · Remote worldwide", website: "mohamedhabib.work",
+    summary: "Senior full-stack engineer and team leader with 7+ years building scalable web platforms from product requirements to production, across transportation, healthcare, fintech, e-commerce and education in Egypt, Saudi Arabia and the UAE.",
     experience: [
-      { role: "Tech Lead", company: "LEAP PM Services", start: "2024", end: "Present", bullets: ["Architected an LMS + professional network on Bun, Elysia and Flutter.", "Raised test coverage to 82% and cut p95 latency by 38ms."] },
-      { role: "Senior Full-Stack Developer", company: "Freelance", start: "2020", end: "2024", bullets: ["Delivered 15+ Laravel and React products for Gulf clients."] }
+      { role: "Senior Full Stack Developer", company: "BlackStone eIT · UAE (remote)", start: "Sep 2025", end: "Present", current: true, bullets: ["Design and implement .NET Core microservices with RabbitMQ/Kafka messaging and async workflows.", "Build CI/CD pipelines and raise release quality through automation and observability."] },
+      { role: "Senior Full Stack Developer & Team Leader", company: "Mugsult · Egypt", start: "Sep 2024", end: "Aug 2025", bullets: ["Led development of Team1, an emergency healthcare transportation platform with real-time dispatch.", "Coordinated hospital integrations and a team of 5+ developers."] }
     ],
-    education: [{ degree: "B.Sc. Computer Science", school: "Cairo University", start: "2010", end: "2014" }],
-    skills: [{ name: "TypeScript", level: 5 }, { name: "PHP / Laravel", level: 5 }, { name: "Postgres", level: 4 }, { name: "Flutter", level: 4 }, { name: "DevOps", level: 4 }],
+    education: [{ degree: "MIS, Web Development", school: "High Institute for Computers and Management Information Systems (HICMIS)", start: "2016", end: "2020" }],
+    skills: [{ name: "PHP / Laravel", level: 5 }, { name: ".NET Core / C#", level: 4 }, { name: "Node.js", level: 4 }, { name: "React", level: 4 }, { name: "PostgreSQL", level: 4 }],
     languages: [{ name: "Arabic", level: "Native" }, { name: "English", level: "Professional" }]
   };
   function CvPreview(p) {
@@ -1235,6 +1310,6 @@
     Checkbox: Checkbox, RadioGroup: RadioGroup, Switch: Switch,
     Alert: Alert, Toast: Toast, Modal: Modal, Tooltip: Tooltip, Spinner: Spinner, Skeleton: Skeleton, EmptyState: EmptyState,
     DataTable: DataTable, CodeBlock: CodeBlock, cx: cx, imageAsset: imageAsset, useTheme: useTheme, configure: configure, loadAssets: loadAssets, assets: ASSETS, MarkArt: MarkArt, RangeSlider: RangeSlider, Carousel: Carousel, FormSection: FormSection, NumberInput: NumberInput, PasswordInput: PasswordInput, PhoneInput: PhoneInput, DateRangeField: DateRangeField, Rating: Rating, SwatchPicker: SwatchPicker, RichTextEditor: RichTextEditor, PhotoUpload: PhotoUpload, SectionEditor: SectionEditor, RepeatableList: RepeatableList, CompletenessMeter: CompletenessMeter, TemplatePicker: TemplatePicker, CvPreview: CvPreview, CvBuilderPage: CvBuilderPage,
-    ThemeToggle: ThemeToggle, SegmentedControl: SegmentedControl, LanguageSwitch: LanguageSwitch, Hero: Hero, SectionHeading: SectionHeading, ProjectCard: ProjectCard, ServiceCard: ServiceCard, Testimonial: Testimonial, SkillMeter: SkillMeter, Chip: Chip, ChipList: ChipList, SocialLinks: SocialLinks, CtaBand: CtaBand, Footer: Footer, PostCard: PostCard, Divider: Divider, Kbd: Kbd, Banner: Banner, AppShell: AppShell, Sidebar: Sidebar, Topbar: Topbar, DropdownMenu: DropdownMenu, Drawer: Drawer, Accordion: Accordion, Slider: Slider, FileDrop: FileDrop, TagInput: TagInput, DescriptionList: DescriptionList, ActivityFeed: ActivityFeed, BarChart: BarChart, Sparkline: Sparkline, Toolbar: Toolbar, BulkActionBar: BulkActionBar, CommandPalette: CommandPalette, PortfolioPage: PortfolioPage, AdminDashboardPage: AdminDashboardPage, SignInPage: SignInPage
+    ThemeToggle: ThemeToggle, SegmentedControl: SegmentedControl, LanguageSwitch: LanguageSwitch, Hero: Hero, SectionHeading: SectionHeading, ProjectCard: ProjectCard, ServiceCard: ServiceCard, Testimonial: Testimonial, SkillMeter: SkillMeter, Chip: Chip, ChipList: ChipList, SocialLinks: SocialLinks, CtaBand: CtaBand, Footer: Footer, PostCard: PostCard, Intro: Intro, Facts: Facts, PageHead: PageHead, WorkIndex: WorkIndex, OfferList: OfferList, PostList: PostList, Availability: Availability, SpecPanel: SpecPanel, Divider: Divider, Kbd: Kbd, Banner: Banner, AppShell: AppShell, Sidebar: Sidebar, Topbar: Topbar, DropdownMenu: DropdownMenu, Drawer: Drawer, Accordion: Accordion, Slider: Slider, FileDrop: FileDrop, TagInput: TagInput, DescriptionList: DescriptionList, ActivityFeed: ActivityFeed, BarChart: BarChart, Sparkline: Sparkline, Toolbar: Toolbar, BulkActionBar: BulkActionBar, CommandPalette: CommandPalette, PortfolioPage: PortfolioPage, AdminDashboardPage: AdminDashboardPage, SignInPage: SignInPage
   };
 })();

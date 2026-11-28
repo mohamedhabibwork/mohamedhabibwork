@@ -739,10 +739,5 @@
   "docs": {
     "sections": []
   },
-  "lastChange": {
-    "by": "Mohamed Habib",
-    "at": "2026-10-05T05:52:41Z",
-    "via": "Claude Code",
-    "note": "Page pictures (profile, project covers) moved to Assets → Images; components load them by name."
-  }
+  "lastChange": {"by": "Mohamed Habib", "at": "2026-11-27T12:06:00Z", "via": "Claude Cowork", "note": "v3: synced to mohamedhabib.work. Site row components, fluid display, motion tokens, Arabic scale and rules, name and title; preview copy is the site's real content."}
 }

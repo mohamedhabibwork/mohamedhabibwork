@@ -635,3 +635,69 @@ button.mh-chip:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 @media print{.mh-cv{box-shadow:none;aspect-ratio:auto}}
 .mh-template__thumb{padding:0;overflow:hidden}
 .mh-template__thumb img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ═══ Site: editorial rows, as shipped on mohamedhabib.work (src/site.css). Values are the site's own, so some sit off the 4px grid. ═══ */
+.mh-intro{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--space-12);align-items:end;padding:88px 0 56px;border-bottom:1px solid var(--line)}
+.mh-intro__title{margin:0;font:800 var(--fluid-hero,clamp(44px,8vw,104px))/.95 var(--font-display);letter-spacing:-.02em;text-wrap:balance;color:var(--text)}
+.mh-intro__lead{max-width:56ch;margin:var(--space-6) 0 0;font-size:18px;line-height:1.6;color:var(--text-muted)}
+.mh-intro__actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-8)}
+.mh-now{display:grid;gap:var(--space-4);margin:0;padding-inline-start:var(--space-5);border-inline-start:3px solid var(--accent-indicator)}
+.mh-now dt{font-size:13px;line-height:20px;color:var(--text-subtle)}
+.mh-now dd{margin:2px 0 0;font-weight:500;color:var(--text)}
+.mh-now__live{display:flex;align-items:baseline;gap:var(--space-2)}
+.mh-now__live::before{content:"";flex:none;width:8px;height:8px;transform:translateY(-1px);border-radius:var(--radius-round);background:var(--accent-indicator)}
+.mh-facts{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-12);margin:0;padding:28px 0}
+.mh-facts>div{display:flex;align-items:baseline;gap:10px}
+.mh-facts dt{order:2;font-size:14px;line-height:20px;color:var(--text-muted)}
+.mh-facts dd{margin:0;font:700 32px/1 var(--font-display);color:var(--text)}
+.mh-pagehead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-4);margin-bottom:var(--space-6)}
+.mh-pagehead__title{margin:0;font:800 var(--fluid-page,clamp(32px,5vw,56px))/1 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+.mh-pagehead__desc{grid-column:1/-1;max-width:60ch;margin:0;line-height:1.6;color:var(--text-muted)}
+.mh-rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--line-strong)}
+.mh-rows>li{border-bottom:1px solid var(--line)}
+.mh-workrow,.mh-offerrow,.mh-postrow{position:relative;display:grid;padding:22px 0;color:inherit;text-decoration:none;border-radius:var(--radius-sm)}
+:is(.mh-workrow,.mh-offerrow,.mh-postrow):focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+:is(.mh-workrow,.mh-offerrow,.mh-postrow):is(:hover,:focus-visible) :is(.mh-workrow__title,.mh-offerrow__title,.mh-postrow__title){color:var(--accent-text)}
+.mh-workrow__title,.mh-offerrow__title,.mh-postrow__title{color:var(--text);transition:color var(--duration-fast,150ms) var(--ease-standard,ease)}
+.mh-workrow{grid-template-columns:96px minmax(0,1fr) minmax(0,200px) 120px;gap:var(--space-6);align-items:baseline}
+.mh-workrow__year,.mh-workrow__category,.mh-workrow__stack{font-size:14px;line-height:20px;color:var(--text-subtle)}
+.mh-workrow__main{display:grid;gap:6px}
+.mh-workrow__title{font:700 var(--fluid-row,clamp(22px,2.6vw,30px))/1.1 var(--font-display)}
+.mh-workrow__summary{max-width:60ch;font-size:14px;line-height:1.55;color:var(--text-muted)}
+.mh-workrow__category{text-align:end}
+.mh-workrow__cover{position:absolute;inset-inline-end:160px;top:50%;z-index:2;width:280px;height:auto;border-radius:var(--radius-card);box-shadow:var(--shadow-raised);opacity:0;transform:translateY(-50%) scale(.96);transition:opacity var(--duration-base,180ms) var(--ease-standard,ease),transform var(--duration-base,180ms) var(--ease-standard,ease);pointer-events:none}
+@media (hover:hover) and (min-width:900px){.mh-workrow:is(:hover,:focus-visible) .mh-workrow__cover{opacity:1;transform:translateY(-50%) scale(1)}}
+@media (max-width:899px){.mh-workrow{grid-template-columns:1fr;gap:var(--space-2)}.mh-workrow__year,.mh-workrow__stack,.mh-workrow__cover{display:none}.mh-workrow__category{order:-1;text-align:start}}
+.mh-offerrow{grid-template-columns:28px minmax(0,260px) minmax(0,1fr) auto;gap:var(--space-5);align-items:baseline}
+.mh-offerrow>.mh-icon{align-self:center;color:var(--accent-text)}
+.mh-offerrow__title{font:700 22px/1.2 var(--font-display)}
+.mh-offerrow__summary{max-width:60ch;line-height:1.55;color:var(--text-muted)}
+.mh-offerrow__price{font-weight:600;white-space:nowrap;color:var(--text)}
+@media (max-width:760px){.mh-offerrow{grid-template-columns:28px 1fr;gap:6px 14px}.mh-offerrow__summary,.mh-offerrow__price{grid-column:2}}
+.mh-postrow{gap:var(--space-2);padding:var(--space-6) 0}
+.mh-postrow__meta{display:flex;flex-wrap:wrap;gap:var(--space-3);font-size:13px;line-height:20px;color:var(--text-subtle)}
+.mh-postrow__meta>*{unicode-bidi:plaintext}
+.mh-postrow__title{max-width:32ch;font:700 var(--fluid-row,clamp(22px,2.6vw,30px))/1.2 var(--font-display)}
+.mh-postrow__excerpt{max-width:65ch;line-height:1.6;color:var(--text-muted)}
+.mh-avail{display:inline-flex;align-items:center;gap:var(--space-2);font-size:13px;line-height:20px;color:var(--text-muted)}
+.mh-avail__dot{flex:none;width:8px;height:8px;border-radius:var(--radius-round);background:var(--accent-indicator);box-shadow:0 0 0 0 var(--accent-indicator);animation:mh-avail-pulse 2s ease-out infinite}
+@keyframes mh-avail-pulse{70%{box-shadow:0 0 0 8px transparent}}
+.mh-spec{display:grid;gap:var(--space-5);padding:var(--space-6);background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--radius-card)}
+.mh-spec dl{display:grid;gap:var(--space-4);margin:0}
+.mh-spec dt{font-size:13px;line-height:20px;color:var(--text-subtle)}
+.mh-spec dd{margin:var(--space-1) 0 0;color:var(--text)}
+.mh-spec__price{font:800 36px/1 var(--font-display);color:var(--text)}
+.mh-spec__note{margin-top:var(--space-1);font-size:13px;line-height:20px;color:var(--text-muted)}
+.mh-spec__actions{display:grid;gap:var(--space-2)}
+.mh-spec__actions .mh-btn{justify-content:center}
+@media (max-width:900px){.mh-intro{grid-template-columns:1fr;gap:var(--space-8);padding-top:56px}}
+@media (prefers-reduced-motion:reduce){.mh-workrow__cover,.mh-workrow__title,.mh-offerrow__title,.mh-postrow__title{transition:none}.mh-avail__dot{animation:none}}
+
+/* ═══ Arabic and RTL ═══
+   Set lang="ar" dir="rtl" on <html> (or on any run of Arabic inside an English page).
+   Arabic letters join, so tracking and uppercase are switched off everywhere except the Latin lockup. */
+:where(:lang(ar)):not(code,kbd,pre,samp){font-family:var(--font-arabic)}
+:lang(ar) [class*="mh-"]:not(.mh-logo__name,.mh-logo__tag){letter-spacing:0;text-transform:none}
+:lang(ar) :is(.mh-intro__title,.mh-hero__title,.mh-pagehead__title,.mh-section-head__title,.mh-cta__title,.mh-workrow__title,.mh-offerrow__title,.mh-postrow__title){line-height:1.4}
+:lang(ar) :is(.mh-intro__lead,.mh-hero__lead,.mh-workrow__summary,.mh-offerrow__summary,.mh-postrow__excerpt,.mh-pagehead__desc){line-height:1.75}
+[dir="rtl"] .mh-icon:is([style*="/arrow-right."],[style*="/arrow-left."],[style*="/chevron-right."],[style*="/chevron-left."],[style*="/send."]){transform:scaleX(-1)}

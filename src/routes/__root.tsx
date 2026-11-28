@@ -1,9 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import {
-	createRootRouteWithContext,
-	HeadContent,
-	Scripts,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Footer } from "#/components/layout/Footer";
 import { Header } from "#/components/layout/Header";
@@ -24,25 +20,24 @@ interface MyRouterContext {
 const SITE_VERIFICATION = [
 	{
 		name: "google-site-verification",
-		content: import.meta.env.VITE_GOOGLE_SITE_VERIFICATION as
-			| string
-			| undefined,
+		content: import.meta.env.VITE_GOOGLE_SITE_VERIFICATION as string | undefined,
 	},
 	{
 		name: "msvalidate.01",
 		content: import.meta.env.VITE_BING_SITE_VERIFICATION as string | undefined,
 	},
-].filter((m): m is { name: string; content: string } => Boolean(m.content));
+].filter((tag): tag is { name: string; content: string } => Boolean(tag.content));
 
 /** Google Analytics 4 measurement id, set at build time (.env.production) so local dev isn't tracked. */
-const GA_ID = (
-	import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined
-)?.trim();
+const GA_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined)?.trim();
 // Shape-checked because the id is embedded in an inline script.
 const analyticsScripts =
 	GA_ID && /^G-[A-Z0-9]+$/.test(GA_ID)
 		? [{ children: analyticsBootstrap(GA_ID, new URL(SITE_URL).hostname) }]
 		: [];
+
+const OA_URL = import.meta.env.VITE_OPEN_ANALYTICS_URL?.trim().replace(/\/+$/, "");
+const OA_KEY = import.meta.env.VITE_OPEN_ANALYTICS_KEY?.trim();
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
 	head: () => ({
@@ -96,11 +91,7 @@ function NotFound() {
 					icon="search"
 					title={m.not_found_title()}
 					description={m.not_found_body()}
-					action={
-						<LinkButton href={localizeHref("/projects")}>
-							{m.not_found_cta()}
-						</LinkButton>
-					}
+					action={<LinkButton href={localizeHref("/projects")}>{m.not_found_cta()}</LinkButton>}
 				/>
 				<p className="route-state__home">
 					<a className="mh-link" href={localizeHref("/")}>
@@ -123,21 +114,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	}, []);
 	const locale = getLocale();
 	return (
-		<html
-			lang={locale}
-			dir={getTextDirection(locale)}
-			data-theme="dark"
-			suppressHydrationWarning
-		>
+		<html lang={locale} dir={getTextDirection(locale)} data-theme="dark" suppressHydrationWarning>
 			<head>
-				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static theme boot script, no user input */}
+				{/* Static theme boot script, no user input */}
 				<script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-				<script
-					async
-					src="https://collector-analytics.firstcallmedical.app/oa.js"
-					data-key="oa_pk_KTvGxVNeCvFtRSLExMEVJsvCXCXRIWzy"
-					data-collector="https://collector-analytics.firstcallmedical.app"
-				/>
+				{OA_URL && OA_KEY && (
+					<script async src={`${OA_URL}/oa.js`} data-key={OA_KEY} data-collector={OA_URL} />
+				)}
 				<HeadContent />
 				<noscript>
 					<style>{NO_JS_REVEAL}</style>

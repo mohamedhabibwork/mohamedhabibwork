@@ -24,7 +24,10 @@ export async function handleMcpRequest(request: Request, server: McpServer): Pro
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 	try {
 		const reply = new Promise<JSONRPCMessage>((resolve, reject) => {
-			const timer = setTimeout(() => reject(new Error("MCP request timed out")), RESPONSE_TIMEOUT_MS);
+			const timer = setTimeout(
+				() => reject(new Error("MCP request timed out")),
+				RESPONSE_TIMEOUT_MS,
+			);
 			clientTransport.onmessage = (m) => {
 				if ("id" in m && m.id === message.id) {
 					clearTimeout(timer);

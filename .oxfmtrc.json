@@ -1,0 +1,19 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"singleQuote": false,
+	"ignorePatterns": [
+		"src/paraglide/**",
+		"src/routeTree.gen.ts",
+		"src/styles.css",
+		"src/design-system/*.css",
+		"brand/**",
+		"drizzle/**",
+		".output/**",
+		".tanstack/**",
+		".claude/**",
+		".mcp.json",
+		"README.md",
+		"pdf.html"
+	]
+}

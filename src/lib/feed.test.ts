@@ -37,8 +37,8 @@ describe("rssXml", () => {
 	});
 
 	test("falls back to the body when a post has no excerpt", () => {
-		const xml = rssXml([{ ...post, excerpt: "", body: "From the body" }]);
-		assert.ok(xml.includes("<description>From the body</description>"));
+		const fallbackXml = rssXml([{ ...post, excerpt: "", body: "From the body" }]);
+		assert.ok(fallbackXml.includes("<description>From the body</description>"));
 	});
 
 	test("leaves out the date of an unscheduled post", () => {

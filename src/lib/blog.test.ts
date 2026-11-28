@@ -4,10 +4,7 @@ import { postHref, postSwitchPath } from "#/lib/blog";
 
 describe("postHref", () => {
 	test("an Arabic post links to its /ar URL whichever locale is showing", () => {
-		assert.equal(
-			postHref({ slug: "nodejs-26-lts", locale: "ar" }),
-			"/ar/blog/nodejs-26-lts",
-		);
+		assert.equal(postHref({ slug: "nodejs-26-lts", locale: "ar" }), "/ar/blog/nodejs-26-lts");
 	});
 
 	test("an English post links to its unprefixed URL", () => {

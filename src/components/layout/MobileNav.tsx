@@ -15,13 +15,7 @@ const FOCUSABLE = "a[href], button:not([disabled])";
  * Full-screen navigation sheet for small screens: traps focus, closes on Esc or link click.
  * Portalled to <body> because the header's backdrop-filter would otherwise contain `position: fixed`.
  */
-export function MobileNav({
-	open,
-	onClose,
-}: {
-	open: boolean;
-	onClose: () => void;
-}) {
+export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const panel = useRef<HTMLDivElement>(null);
 	const reduce = useReducedMotion();
 

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Site" height=456 width=1100 -->
+<div class="mh-pv-single"><section class="mh-pv"><div class="mh-pv__toggle" id="t"></div><div id="d"></div></section></div>
+<script>
+(function () {
+  var h = React.createElement, M = window.MH;
+  function Demo() {
+    return h(M.OfferList,{label:"Services",items:[{icon:"phone",title:"1-hour technical consultation",price:"$100 / hour",summary:"A focused one-hour video call on your architecture, stack, scaling or hiring questions — with written follow-up notes."},{icon:"code",title:"Full stack web development",summary:"End-to-end web platforms: APIs, dashboards and customer-facing apps built to scale."},{icon:"map-pin",title:"Real-time tracking & dispatch",summary:"Live GPS tracking, dispatch and notifications for fleets, rides, deliveries and field teams."}]});
+  }
+  M.loadAssets("../../design-system.json");
+  ReactDOM.createRoot(document.getElementById("t")).render(h(M.ThemeToggle, { persist: false }));
+  ReactDOM.createRoot(document.getElementById("d")).render(h(Demo));
+})();
+</script>

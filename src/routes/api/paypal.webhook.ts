@@ -31,7 +31,9 @@ const RETRYABLE = new Set([401, 408, 429]);
 async function orderIdOf(event: WebhookEvent): Promise<string | null> {
 	const direct = event.resource.supplementary_data?.related_ids?.order_id;
 	if (direct) return direct;
-	const up = event.resource.links?.find((l) => l.rel === "up")?.href.match(/\/captures\/([A-Z0-9]+)/)?.[1];
+	const up = event.resource.links
+		?.find((l) => l.rel === "up")
+		?.href.match(/\/captures\/([A-Z0-9]+)/)?.[1];
 	return up ? orderIdForCapture(up) : null;
 }
 
@@ -51,14 +53,20 @@ async function handle(event: WebhookEvent) {
 	const orderId = await orderIdOf(event);
 	if (!orderId) return;
 	if (event.event_type === REFUNDED) {
-		const total = event.resource.seller_payable_breakdown?.total_refunded_amount?.value ?? event.resource.amount?.value;
+		const total =
+			event.resource.seller_payable_breakdown?.total_refunded_amount?.value ??
+			event.resource.amount?.value;
 		await updatePayment(orderId, { status: "REFUNDED", refunded: total });
 		return;
 	}
 	const status = CAPTURE_STATUS[event.event_type];
 	if (!status) return;
 	const money = event.resource.amount;
-	await updatePayment(orderId, { status, captureId: event.resource.id, paid: money ? { amount: money.value, currency: money.currency_code } : undefined });
+	await updatePayment(orderId, {
+		status,
+		captureId: event.resource.id,
+		paid: money ? { amount: money.value, currency: money.currency_code } : undefined,
+	});
 }
 
 /**
@@ -71,17 +79,25 @@ export const Route = createFileRoute("/api/paypal/webhook")({
 		handlers: {
 			POST: async ({ request }) => {
 				const event = (await request.json().catch(() => null)) as WebhookEvent | null;
-				if (!event?.event_type || !event.resource) return new Response("Bad request", { status: 400 });
+				if (!event?.event_type || !event.resource)
+					return new Response("Bad request", { status: 400 });
 				const genuine = await verifyWebhook(request.headers, event).catch((error) => {
-					console.error("PayPal webhook verification error:", error instanceof Error ? error.message : error);
+					console.error(
+						"PayPal webhook verification error:",
+						error instanceof Error ? error.message : error,
+					);
 					return false;
 				});
 				if (!genuine) return new Response("Invalid signature", { status: 400 });
 				try {
 					await handle(event);
 				} catch (error) {
-					const permanent = error instanceof PayPalError && error.status < 500 && !RETRYABLE.has(error.status);
-					console.error(`PayPal webhook ${event.event_type} (${event.id}) failed${permanent ? " (not retried)" : ""}:`, error instanceof Error ? error.message : error);
+					const permanent =
+						error instanceof PayPalError && error.status < 500 && !RETRYABLE.has(error.status);
+					console.error(
+						`PayPal webhook ${event.event_type} (${event.id}) failed${permanent ? " (not retried)" : ""}:`,
+						error instanceof Error ? error.message : error,
+					);
 					if (!permanent) return new Response("Retry later", { status: 500 });
 				}
 				return new Response("OK");

@@ -10,9 +10,7 @@ type Translatable = string | string[];
 
 function hasContent(value: Translatable | null | undefined): boolean {
 	if (value == null) return false;
-	return Array.isArray(value)
-		? value.some((line) => line.trim() !== "")
-		: value.trim() !== "";
+	return Array.isArray(value) ? value.some((line) => line.trim() !== "") : value.trim() !== "";
 }
 
 /** The Arabic value when the locale is Arabic and it has content, otherwise the English one. */
@@ -25,12 +23,7 @@ export function localized<T extends Translatable>(
 }
 
 /** Translatable columns per table; each has an `*Ar` twin in the schema. */
-export const PROFILE_TEXT = [
-	"headline",
-	"tagline",
-	"summary",
-	"availability",
-] as const;
+export const PROFILE_TEXT = ["headline", "tagline", "summary", "availability"] as const;
 export const EXPERIENCE_TEXT = ["role", "summary", "highlights"] as const;
 export const PROJECT_TEXT = [
 	"title",
@@ -42,12 +35,7 @@ export const PROJECT_TEXT = [
 	"outcomes",
 	"features",
 ] as const;
-export const SERVICE_TEXT = [
-	"title",
-	"summary",
-	"description",
-	"deliverables",
-] as const;
+export const SERVICE_TEXT = ["title", "summary", "description", "deliverables"] as const;
 /** The service columns a card shows, which is all the home page loads. */
 export const SERVICE_CARD_TEXT = ["title", "summary"] as const;
 
@@ -55,10 +43,7 @@ export const SERVICE_CARD_TEXT = ["title", "summary"] as const;
  * Whether `row` reads fully in Arabic: every listed field with English content has an Arabic twin.
  * Partly translated rows fall back to English field by field, so they don't count as a translation.
  */
-export function hasArabic(
-	row: Record<string, unknown>,
-	fields: readonly string[],
-): boolean {
+export function hasArabic(row: Record<string, unknown>, fields: readonly string[]): boolean {
 	return fields.every(
 		(f) =>
 			!hasContent(row[f] as Translatable | null | undefined) ||
@@ -73,14 +58,9 @@ export const mostlyArabic = (translated: boolean[]) =>
 const HOME_PROJECT_COUNT = 6;
 
 /** The projects the home page shows: the featured ones, or the first few when none are. */
-export function homeProjects<P extends { featured: boolean }>(
-	projects: P[],
-): P[] {
+export function homeProjects<P extends { featured: boolean }>(projects: P[]): P[] {
 	const featured = projects.filter((p) => p.featured);
-	return (featured.length > 0 ? featured : projects).slice(
-		0,
-		HOME_PROJECT_COUNT,
-	);
+	return (featured.length > 0 ? featured : projects).slice(0, HOME_PROJECT_COUNT);
 }
 
 type PortfolioRows = {
@@ -121,23 +101,18 @@ type ArKey<K extends string> = `${K}Ar`;
  * Returns a copy of `row` where each field in `fields` holds its localized value
  * and the `*Ar` twins are dropped, so callers see the same shape for every locale.
  */
-export function localizeRow<
-	R extends Record<string, unknown>,
-	K extends string & keyof R,
->(row: R, fields: readonly K[], locale: ContentLocale): Omit<R, ArKey<K>> {
+export function localizeRow<R extends Record<string, unknown>, K extends string & keyof R>(
+	row: R,
+	fields: readonly K[],
+	locale: ContentLocale,
+): Omit<R, ArKey<K>> {
 	const twins = new Set<string>(fields.map((f) => `${f}Ar`));
 	const localizedFields = Object.fromEntries(
 		fields.map((f) => [
 			f,
-			localized(
-				locale,
-				row[f] as Translatable,
-				row[`${f}Ar`] as Translatable | null | undefined,
-			),
+			localized(locale, row[f] as Translatable, row[`${f}Ar`] as Translatable | null | undefined),
 		]),
 	);
-	const kept = Object.fromEntries(
-		Object.entries(row).filter(([key]) => !twins.has(key)),
-	);
+	const kept = Object.fromEntries(Object.entries(row).filter(([key]) => !twins.has(key)));
 	return { ...kept, ...localizedFields } as Omit<R, ArKey<K>>;
 }

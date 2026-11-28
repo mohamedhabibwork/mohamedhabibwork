@@ -1,3 +1,3 @@
 # PortfolioPage
 
-A complete portfolio home page composed only from this system: Navbar with ThemeToggle, Hero, stats, case studies, services, career and skills, a testimonial, the CTA band and the Footer. Use it as the reference layout for habib.dev.
+The home page of mohamedhabib.work composed only from this system, with the site's real copy: Navbar with ThemeToggle, Intro with the "now" aside, Facts, the WorkIndex and OfferList rows, career and skills, the CTA band and the Footer with Availability. Use it as the reference layout; it has no testimonial because the site has none yet.

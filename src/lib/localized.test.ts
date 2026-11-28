@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import {
-	hasArabic,
-	missingArabic,
-	mostlyArabic,
-	portfolioHasArabic,
-} from "#/lib/localized";
+import { hasArabic, missingArabic, mostlyArabic, portfolioHasArabic } from "#/lib/localized";
 
 const translatedService = {
 	title: "A",

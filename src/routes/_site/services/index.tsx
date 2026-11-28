@@ -21,10 +21,7 @@ export const Route = createFileRoute("/_site/services/")({
 	loader: () => getServices({ data: { locale: getLocale() } }),
 	head: ({ loaderData }) => {
 		const rows = loaderData ?? [];
-		const page = pageLocale(
-			"/services",
-			mostlyArabic(rows.map((r) => r.hasArabic)),
-		);
+		const page = pageLocale("/services", mostlyArabic(rows.map((r) => r.hasArabic)));
 		const { contentLocale: locale } = page;
 		const base = seo({
 			title: pageTitle(m.services_seo_title({}, { locale })),
@@ -50,10 +47,7 @@ export const Route = createFileRoute("/_site/services/")({
 				"@type": "OfferCatalog",
 				name: m.nav_services({}, { locale }),
 				itemListElement: rows.map((r) => {
-					const url = localizedUrl(
-						`/services/${r.slug}`,
-						r.hasArabic ? locale : "en",
-					);
+					const url = localizedUrl(`/services/${r.slug}`, r.hasArabic ? locale : "en");
 					const price = parsePrice(r.startingAt);
 					return {
 						...(price ? serviceOffer(price, url) : { "@type": "Offer" }),
@@ -71,9 +65,7 @@ export const Route = createFileRoute("/_site/services/")({
 			...base,
 			scripts: [
 				jsonLd(catalog),
-				jsonLd(
-					breadcrumbs(locale, [m.nav_services({}, { locale }), "/services"]),
-				),
+				jsonLd(breadcrumbs(locale, [m.nav_services({}, { locale }), "/services"])),
 			],
 		};
 	},
@@ -98,11 +90,7 @@ function ServicesPage() {
 						<OfferList services={rows} />
 					)}
 				</section>
-				<section
-					className="site-section"
-					id="contact"
-					aria-labelledby="services-contact"
-				>
+				<section className="site-section" id="contact" aria-labelledby="services-contact">
 					<SectionHeading
 						id="services-contact"
 						eyebrow={m.common_contact_eyebrow()}

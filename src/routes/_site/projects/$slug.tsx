@@ -68,11 +68,7 @@ export const Route = createFileRoute("/_site/projects/$slug")({
 			scripts: [
 				jsonLd(work),
 				jsonLd(
-					breadcrumbs(
-						locale,
-						[m.nav_projects({}, { locale }), "/projects"],
-						[pr.title, path],
-					),
+					breadcrumbs(locale, [m.nav_projects({}, { locale }), "/projects"], [pr.title, path]),
 				),
 			],
 		};
@@ -83,11 +79,7 @@ export const Route = createFileRoute("/_site/projects/$slug")({
 				icon="search"
 				title={m.project_not_found_title()}
 				description={m.project_not_found_body()}
-				action={
-					<LinkButton href={localizeHref("/projects")}>
-						{m.project_see_all()}
-					</LinkButton>
-				}
+				action={<LinkButton href={localizeHref("/projects")}>{m.project_see_all()}</LinkButton>}
 			/>
 		</main>
 	),
@@ -169,7 +161,7 @@ function ProjectPage() {
 								</section>
 							)}
 						</div>
-						<aside className="spec" aria-label="Project facts">
+						<aside className="spec" aria-label={m.project_facts()}>
 							<dl>
 								{pr.role && (
 									<div>
@@ -179,7 +171,7 @@ function ProjectPage() {
 								)}
 								{pr.year && (
 									<div>
-										<dt>Year</dt>
+										<dt>{m.project_year()}</dt>
 										<dd>{pr.year}</dd>
 									</div>
 								)}
@@ -216,9 +208,7 @@ function ProjectPage() {
 						<header className="page-head">
 							<h2>{m.project_more()}</h2>
 						</header>
-						<WorkIndex
-							projects={related.map((r) => ({ ...r, summary: r.subtitle }))}
-						/>
+						<WorkIndex projects={related.map((r) => ({ ...r, summary: r.subtitle }))} />
 					</nav>
 				)}
 			</main>

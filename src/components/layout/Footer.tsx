@@ -6,6 +6,8 @@ import { localizeHref } from "#/paraglide/runtime";
 import type { SiteOwner } from "#/server/fn/site";
 import { NAV } from "./nav";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export function Footer({ owner }: { owner: SiteOwner | null }) {
 	const socials = [
 		owner?.github && {
@@ -78,8 +80,7 @@ export function Footer({ owner }: { owner: SiteOwner | null }) {
 			</Reveal>
 			<div className="site site-footer__bottom">
 				<span>
-					© {new Date().getFullYear()} {owner?.name ?? "Mohamed Habib"}.{" "}
-					{m.footer_rights()}
+					© {CURRENT_YEAR} {owner?.name ?? "Mohamed Habib"}. {m.footer_rights()}
 				</span>
 			</div>
 		</footer>

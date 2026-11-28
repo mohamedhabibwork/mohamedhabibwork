@@ -97,7 +97,16 @@ class Writer {
 		}
 		return lines.filter((l, i, a) => l || i < a.length - 1);
 	}
-	text(text: string, o: { font?: PDFFont; size?: number; color?: ReturnType<typeof rgb>; x?: number; width?: number } = {}) {
+	text(
+		text: string,
+		o: {
+			font?: PDFFont;
+			size?: number;
+			color?: ReturnType<typeof rgb>;
+			x?: number;
+			width?: number;
+		} = {},
+	) {
 		const font = o.font ?? this.f.body;
 		const size = o.size ?? this.s.body;
 		const x = o.x ?? this.s.margin;
@@ -117,13 +126,31 @@ class Writer {
 		lines.forEach((line, i) => {
 			this.ensure(lh);
 			this.y -= size;
-			if (i === 0) this.page.drawText("•", { x: this.s.margin + 1, y: this.y, size, font: this.f.body, color: this.accent });
-			this.page.drawText(line, { x: this.s.margin + indent, y: this.y, size, font: this.f.body, color: INK });
+			if (i === 0)
+				this.page.drawText("•", {
+					x: this.s.margin + 1,
+					y: this.y,
+					size,
+					font: this.f.body,
+					color: this.accent,
+				});
+			this.page.drawText(line, {
+				x: this.s.margin + indent,
+				y: this.y,
+				size,
+				font: this.f.body,
+				color: INK,
+			});
 			this.y -= lh - size;
 		});
 	}
 	rule(color = LINE, thickness = 0.75) {
-		this.page.drawLine({ start: { x: this.s.margin, y: this.y }, end: { x: A4.w - this.s.margin, y: this.y }, thickness, color });
+		this.page.drawLine({
+			start: { x: this.s.margin, y: this.y },
+			end: { x: A4.w - this.s.margin, y: this.y },
+			thickness,
+			color,
+		});
 	}
 	gap(n: number) {
 		this.y -= n;
@@ -133,8 +160,20 @@ class Writer {
 		this.ensure(40);
 		const size = 9;
 		this.y -= size;
-		this.page.drawRectangle({ x: this.s.margin, y: this.y - 1, width: 3, height: size + 1, color: this.accent });
-		this.page.drawText(label.toUpperCase(), { x: this.s.margin + 8, y: this.y, size, font: this.f.heading, color: this.accent });
+		this.page.drawRectangle({
+			x: this.s.margin,
+			y: this.y - 1,
+			width: 3,
+			height: size + 1,
+			color: this.accent,
+		});
+		this.page.drawText(label.toUpperCase(), {
+			x: this.s.margin + 8,
+			y: this.y,
+			size,
+			font: this.f.heading,
+			color: this.accent,
+		});
 		this.y -= 5;
 		this.rule();
 		this.gap(6);
@@ -147,7 +186,10 @@ const span = (start: string, end: string, current?: boolean) => {
 };
 const bareUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-export async function renderCvPdf(cv: CvData, opts: { template: CvTemplate; accent: string; title?: string }): Promise<Uint8Array> {
+export async function renderCvPdf(
+	cv: CvData,
+	opts: { template: CvTemplate; accent: string; title?: string },
+): Promise<Uint8Array> {
 	const doc = await PDFDocument.create();
 	doc.registerFontkit(fontkit);
 	const fonts: Fonts = {
@@ -168,10 +210,20 @@ export async function renderCvPdf(cv: CvData, opts: { template: CvTemplate; acce
 	doc.setProducer("mohamedhabib.work");
 
 	// Header
-	w.text(s.upperName ? cv.name.toUpperCase() : cv.name, { font: opts.template === "classic" ? fonts.bold : fonts.display, size: s.name });
+	w.text(s.upperName ? cv.name.toUpperCase() : cv.name, {
+		font: opts.template === "classic" ? fonts.bold : fonts.display,
+		size: s.name,
+	});
 	if (cv.title) w.text(cv.title.toUpperCase(), { font: fonts.heading, size: 9.5, color: accent });
 	w.gap(4);
-	const contact = [cv.email, cv.phone, cv.location, ...[cv.website, cv.linkedin, cv.github].filter(Boolean).map(bareUrl)].filter(Boolean).join("  |  ");
+	const contact = [
+		cv.email,
+		cv.phone,
+		cv.location,
+		...[cv.website, cv.linkedin, cv.github].filter(Boolean).map(bareUrl),
+	]
+		.filter(Boolean)
+		.join("  |  ");
 	if (contact) w.text(contact, { size: s.body - 0.5, color: MUTED });
 	w.gap(6);
 	w.rule(opts.template === "classic" ? INK : accent, opts.template === "classic" ? 0.75 : 1.5);
@@ -185,7 +237,12 @@ export async function renderCvPdf(cv: CvData, opts: { template: CvTemplate; acce
 		cv.experience.forEach((e, i) => {
 			if (i) w.gap(7);
 			w.text(e.role, { font: fonts.bold, size: s.body + 0.5 });
-			const org = [[e.company, e.location].filter(Boolean).join(", "), span(e.start, e.end, e.current)].filter(Boolean).join("  ·  ");
+			const org = [
+				[e.company, e.location].filter(Boolean).join(", "),
+				span(e.start, e.end, e.current),
+			]
+				.filter(Boolean)
+				.join("  ·  ");
 			if (org) w.text(org, { color: MUTED });
 			w.gap(2);
 			for (const b of e.bullets.filter(Boolean)) w.bullet(b);
@@ -195,14 +252,17 @@ export async function renderCvPdf(cv: CvData, opts: { template: CvTemplate; acce
 		w.heading("Projects");
 		cv.projects.forEach((p, i) => {
 			if (i) w.gap(6);
-			w.text(p.url ? `${p.name}  ·  ${bareUrl(p.url)}` : p.name, { font: fonts.bold, size: s.body + 0.3 });
+			w.text(p.url ? `${p.name}  ·  ${bareUrl(p.url)}` : p.name, {
+				font: fonts.bold,
+				size: s.body + 0.3,
+			});
 			if (p.description) w.text(p.description);
 			if (p.tech.length) w.text(p.tech.join(", "), { color: MUTED, size: s.body - 0.5 });
 		});
 	}
 	if (cv.skills.length) {
 		w.heading("Skills");
-		for (const g of cv.skills.filter((g) => g.items.length)) {
+		for (const g of cv.skills.filter((grp) => grp.items.length)) {
 			w.text(`${g.name}: ${g.items.join(", ")}`);
 			w.gap(1);
 		}
@@ -227,7 +287,13 @@ export async function renderCvPdf(cv: CvData, opts: { template: CvTemplate; acce
 	const pages = doc.getPages();
 	if (pages.length > 1) {
 		pages.forEach((p, i) => {
-			p.drawText(`${clean(cv.name)} · ${i + 1}/${pages.length}`, { x: A4.w - s.margin - 80, y: 22, size: 7.5, font: fonts.body, color: MUTED });
+			p.drawText(`${clean(cv.name)} · ${i + 1}/${pages.length}`, {
+				x: A4.w - s.margin - 80,
+				y: 22,
+				size: 7.5,
+				font: fonts.body,
+				color: MUTED,
+			});
 		});
 	}
 	return doc.save();

@@ -2,21 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { withDb } from "#/db";
-import {
-	blogPosts,
-	experiences,
-	messages,
-	profile,
-	projects,
-	services,
-	skills,
-} from "#/db/schema";
-import {
-	experienceSchema,
-	projectSchema,
-	serviceSchema,
-	skillSchema,
-} from "#/server/fn/admin";
+import { blogPosts, experiences, messages, profile, projects, services, skills } from "#/db/schema";
+import { experienceSchema, projectSchema, serviceSchema, skillSchema } from "#/server/fn/admin";
 
 const json = (data: unknown) => ({
 	content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
@@ -38,12 +25,7 @@ const blogSchema = z.object({
 	coverUrl: z.string().trim().max(500).default(""),
 	published: z.boolean().default(false),
 	/** Slug of the post this one translates (EN ↔ AR). null unpairs it; omit to leave unchanged. */
-	translationOf: z
-		.string()
-		.trim()
-		.max(120)
-		.regex(SLUG, "lowercase-with-dashes")
-		.nullish(),
+	translationOf: z.string().trim().max(120).regex(SLUG, "lowercase-with-dashes").nullish(),
 });
 
 /**
@@ -60,8 +42,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		"get_profile",
 		{
 			title: "Get profile",
-			description:
-				"Mohamed Habib's profile: headline, summary, contact links, stats.",
+			description: "Mohamed Habib's profile: headline, summary, contact links, stats.",
 		},
 		async () => json(await withDb((db) => db.query.profile.findFirst())),
 	);
@@ -70,8 +51,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		"list_projects",
 		{
 			title: "List projects",
-			description:
-				"Published portfolio projects (summary, tech, category, year, slug).",
+			description: "Published portfolio projects (summary, tech, category, year, slug).",
 		},
 		async () =>
 			json(
@@ -96,8 +76,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 			const row = await withDb((db) =>
 				db.query.projects.findFirst({ where: eq(projects.slug, slug) }),
 			);
-			if (!row || (!row.published && !owner))
-				return notFound(`project '${slug}'`);
+			if (!row || (!row.published && !owner)) return notFound(`project '${slug}'`);
 			return json(row);
 		},
 	);
@@ -106,11 +85,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		"list_experience",
 		{ title: "List experience", description: "Work history, newest first." },
 		async () =>
-			json(
-				await withDb((db) =>
-					db.select().from(experiences).orderBy(asc(experiences.sort)),
-				),
-			),
+			json(await withDb((db) => db.select().from(experiences).orderBy(asc(experiences.sort)))),
 	);
 
 	server.registerTool(
@@ -119,12 +94,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 			title: "List skills",
 			description: "Skills grouped by category with level (1–5) and years.",
 		},
-		async () =>
-			json(
-				await withDb((db) =>
-					db.select().from(skills).orderBy(asc(skills.sort)),
-				),
-			),
+		async () => json(await withDb((db) => db.select().from(skills).orderBy(asc(skills.sort)))),
 	);
 
 	server.registerTool(
@@ -149,16 +119,14 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		"get_service",
 		{
 			title: "Get service",
-			description:
-				"Full service page (long-form description, deliverables, tech) by slug.",
+			description: "Full service page (long-form description, deliverables, tech) by slug.",
 			inputSchema: { slug: z.string().min(1).max(120) },
 		},
 		async ({ slug }) => {
 			const row = await withDb((db) =>
 				db.query.services.findFirst({ where: eq(services.slug, slug) }),
 			);
-			if (!row || (!row.published && !owner))
-				return notFound(`service '${slug}'`);
+			if (!row || (!row.published && !owner)) return notFound(`service '${slug}'`);
 			return json(row);
 		},
 	);
@@ -202,8 +170,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 			const row = await withDb((db) =>
 				db.query.blogPosts.findFirst({ where: eq(blogPosts.slug, slug) }),
 			);
-			if (!row || (!row.published && !owner))
-				return notFound(`blog post '${slug}'`);
+			if (!row || (!row.published && !owner)) return notFound(`blog post '${slug}'`);
 			return json(row);
 		},
 	);
@@ -245,11 +212,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		},
 		async ({ id, read }) => {
 			const [row] = await withDb((db) =>
-				db
-					.update(messages)
-					.set({ read })
-					.where(eq(messages.id, id))
-					.returning(),
+				db.update(messages).set({ read }).where(eq(messages.id, id)).returning(),
 			);
 			return row ? json(row) : notFound(`message ${id}`);
 		},
@@ -265,11 +228,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		async ({ limit }) =>
 			json(
 				await withDb((db) =>
-					db
-						.select()
-						.from(blogPosts)
-						.orderBy(desc(blogPosts.createdAt))
-						.limit(limit),
+					db.select().from(blogPosts).orderBy(desc(blogPosts.createdAt)).limit(limit),
 				),
 			),
 	);
@@ -297,19 +256,15 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 						: undefined,
 				]),
 			);
-			if (originalSlug && !original)
-				return notFound(`blog post '${originalSlug}' to pair with`);
+			if (originalSlug && !original) return notFound(`blog post '${originalSlug}' to pair with`);
 			if (original && original.id === existing?.id)
 				return {
 					...json({ error: "A post cannot be a translation of itself" }),
 					isError: true,
 				};
 			const values =
-				originalSlug === undefined
-					? post
-					: { ...post, translationOf: original?.id ?? null };
-			const publishedAt =
-				existing?.publishedAt ?? (values.published ? new Date() : null);
+				originalSlug === undefined ? post : { ...post, translationOf: original?.id ?? null };
+			const publishedAt = existing?.publishedAt ?? (values.published ? new Date() : null);
 			const [row] = await withDb((db) =>
 				db
 					.insert(blogPosts)
@@ -333,14 +288,9 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		},
 		async ({ slug }) => {
 			const [row] = await withDb((db) =>
-				db
-					.delete(blogPosts)
-					.where(eq(blogPosts.slug, slug))
-					.returning({ slug: blogPosts.slug }),
+				db.delete(blogPosts).where(eq(blogPosts.slug, slug)).returning({ slug: blogPosts.slug }),
 			);
-			return row
-				? json({ deleted: row.slug })
-				: notFound(`blog post '${slug}'`);
+			return row ? json({ deleted: row.slug }) : notFound(`blog post '${slug}'`);
 		},
 	);
 
@@ -388,19 +338,14 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 		"upsert_experience",
 		{
 			title: "Create or update experience",
-			description:
-				"Creates a work-history entry, or updates it when `id` is given.",
+			description: "Creates a work-history entry, or updates it when `id` is given.",
 			inputSchema: experienceSchema.shape,
 		},
 		async (input) => {
 			const { id, ...values } = experienceSchema.parse(input);
 			const [row] = await withDb((db) =>
 				id
-					? db
-							.update(experiences)
-							.set(values)
-							.where(eq(experiences.id, id))
-							.returning()
+					? db.update(experiences).set(values).where(eq(experiences.id, id)).returning()
 					: db.insert(experiences).values(values).returning(),
 			);
 			return row ? json(row) : notFound(`experience ${id}`);
@@ -445,9 +390,7 @@ export function createPortfolioMcp({ owner }: { owner: boolean }): McpServer {
 			},
 		},
 		async (patch) => {
-			const set = Object.fromEntries(
-				Object.entries(patch).filter(([, v]) => v !== undefined),
-			);
+			const set = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
 			if (Object.keys(set).length === 0)
 				return { ...json({ error: "Nothing to update" }), isError: true };
 			const [row] = await withDb((db) =>

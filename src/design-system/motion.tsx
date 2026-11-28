@@ -163,8 +163,7 @@ export function SplitText({
 			<span className="mh-sr">{text}</span>
 			<span aria-hidden>
 				{words.map((word, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: words repeat; order is the identity
-					<span key={i} className="split-word">
+					<span key={`${word}-${i}`} className="split-word">
 						<m.span
 							data-reveal
 							className="split-word__inner"
@@ -188,13 +187,7 @@ export function SplitText({
 const NUMBER_PARTS = /^(\D*)([\d.,]+)(.*)$/;
 
 /** Counts from 0 up to the number in `value`, keeping any prefix/suffix such as `+` or `%`. */
-export function CountUp({
-	value,
-	className,
-}: {
-	value: string;
-	className?: string;
-}) {
+export function CountUp({ value, className }: { value: string; className?: string }) {
 	const ref = useRef<HTMLSpanElement>(null);
 	const inView = useInView(ref, { once: true });
 	const reduce = useReducedMotion();
@@ -223,13 +216,7 @@ export function CountUp({
 }
 
 /** Pulls its child slightly towards the mouse pointer on hover. */
-export function Magnetic({
-	children,
-	className,
-}: {
-	children: ReactNode;
-	className?: string;
-}) {
+export function Magnetic({ children, className }: { children: ReactNode; className?: string }) {
 	const reduce = useReducedMotion();
 	const x = useSpring(0, { stiffness: 300, damping: 20 });
 	const y = useSpring(0, { stiffness: 300, damping: 20 });
@@ -258,20 +245,14 @@ export function Magnetic({
  * Fades each route in on client-side navigation; keyed by pathname in the site layout.
  * The server-rendered first page starts visible so the largest paint never waits on JavaScript.
  */
-export function PageTransition({
-	children,
-	routeKey,
-}: {
-	children: ReactNode;
-	routeKey: string;
-}) {
+export function PageTransition({ children, routeKey }: { children: ReactNode; routeKey: string }) {
 	const reduce = useReducedMotion();
-	const firstRoute = useRef(routeKey);
+	const [firstRoute] = useState(routeKey);
 	if (reduce) return <>{children}</>;
 	return (
 		<m.div
 			key={routeKey}
-			initial={routeKey === firstRoute.current ? false : { opacity: 0, y: 12 }}
+			initial={routeKey === firstRoute ? false : { opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.4, ease: EASE_OUT }}
 		>
@@ -294,11 +275,5 @@ export function ScrollProgress() {
 		return () => window.removeEventListener("scroll", onScroll);
 	}, [progress]);
 	if (reduce) return null;
-	return (
-		<m.div
-			className="scroll-progress"
-			style={{ scaleX: progress }}
-			aria-hidden
-		/>
-	);
+	return <m.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden />;
 }

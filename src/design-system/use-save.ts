@@ -27,7 +27,11 @@ export function useSave() {
 				setFieldErrors(Object.fromEntries(issues.map((i) => [i.path.join("."), i.message])));
 				setError("Fix the highlighted fields.");
 			} catch {
-				setError(msg === "UNAUTHORIZED" ? "Your session expired. Sign in again." : "Couldn't save. Try again.");
+				setError(
+					msg === "UNAUTHORIZED"
+						? "Your session expired. Sign in again."
+						: "Couldn't save. Try again.",
+				);
 			}
 			return undefined;
 		}

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { withDb } from "#/db";
 import {
 	atsReports,
+	blogPosts,
 	cvs,
 	experiences,
 	messages,
@@ -22,27 +23,15 @@ const arText = (max: number) => z.string().trim().max(max).nullish();
 const arList = list.nullish();
 const id = z.object({ id: z.number().int().positive() });
 
-export const getDashboard = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb(async (db) => {
-			const [
-				[proj],
-				[exp],
-				[msg],
-				[unread],
-				[cvCount],
-				recentMessages,
-				recentCvs,
-				recentAts,
-			] = await Promise.all([
+export const getDashboard = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb(async (db) => {
+		const [[proj], [exp], [msg], [unread], [cvCount], recentMessages, recentCvs, recentAts] =
+			await Promise.all([
 				db.select({ n: count() }).from(projects),
 				db.select({ n: count() }).from(experiences),
 				db.select({ n: count() }).from(messages),
-				db
-					.select({ n: count() })
-					.from(messages)
-					.where(eq(messages.read, false)),
+				db.select({ n: count() }).from(messages).where(eq(messages.read, false)),
 				db.select({ n: count() }).from(cvs),
 				db.select().from(messages).orderBy(desc(messages.createdAt)).limit(5),
 				db
@@ -68,21 +57,20 @@ export const getDashboard = createServerFn({ method: "GET" }).handler(
 					.orderBy(desc(atsReports.createdAt))
 					.limit(5),
 			]);
-			return {
-				counts: {
-					projects: proj.n,
-					experiences: exp.n,
-					messages: msg.n,
-					unread: unread.n,
-					cvs: cvCount.n,
-				},
-				recentMessages,
-				recentCvs,
-				recentAts,
-			};
-		});
-	},
-);
+		return {
+			counts: {
+				projects: proj.n,
+				experiences: exp.n,
+				messages: msg.n,
+				unread: unread.n,
+				cvs: cvCount.n,
+			},
+			recentMessages,
+			recentCvs,
+			recentAts,
+		};
+	});
+});
 
 /* ── Profile ── */
 const profileSchema = z.object({
@@ -90,7 +78,7 @@ const profileSchema = z.object({
 	headline: z.string().trim().min(1).max(160),
 	tagline: z.string().trim().max(300),
 	summary: z.string().trim().max(3000),
-	email: z.string().trim().email(),
+	email: z.string().trim().pipe(z.email()),
 	phone: z.string().trim().max(40),
 	location: z.string().trim().max(160),
 	website: z.string().trim().max(300),
@@ -101,6 +89,17 @@ const profileSchema = z.object({
 	taglineAr: arText(300),
 	summaryAr: arText(3000),
 	availabilityAr: arText(200),
+	education: z
+		.array(
+			z.object({
+				degree: z.string().trim().max(160),
+				school: z.string().trim().max(160),
+				start: z.string().trim().max(20).default(""),
+				end: z.string().trim().max(20).default(""),
+			}),
+		)
+		.max(10)
+		.default([]),
 	certifications: list.default([]),
 	photoUrl: z.string().trim().max(500),
 	stats: z
@@ -114,12 +113,10 @@ const profileSchema = z.object({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
-export const getProfile = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb(async (db) => (await db.query.profile.findFirst()) ?? null);
-	},
-);
+export const getProfile = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb(async (db) => (await db.query.profile.findFirst()) ?? null);
+});
 
 export const saveProfile = createServerFn({ method: "POST" })
 	.validator((i: unknown) => profileSchema.parse(i))
@@ -153,25 +150,17 @@ export const experienceSchema = z.object({
 });
 export type ExperienceInput = z.infer<typeof experienceSchema>;
 
-export const listExperiences = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(experiences).orderBy(asc(experiences.sort)),
-		);
-	},
-);
+export const listExperiences = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(experiences).orderBy(asc(experiences.sort)));
+});
 export const saveExperience = createServerFn({ method: "POST" })
 	.validator((i: unknown) => experienceSchema.parse(i))
 	.handler(async ({ data }) => {
 		await requireOwner();
 		const { id: rowId, ...values } = data;
 		return withDb(async (db) => {
-			if (rowId)
-				await db
-					.update(experiences)
-					.set(values)
-					.where(eq(experiences.id, rowId));
+			if (rowId) await db.update(experiences).set(values).where(eq(experiences.id, rowId));
 			else await db.insert(experiences).values(values);
 			return { ok: true as const };
 		});
@@ -180,9 +169,7 @@ export const deleteExperience = createServerFn({ method: "POST" })
 	.validator((i: unknown) => id.parse(i))
 	.handler(async ({ data }) => {
 		await requireOwner();
-		await withDb((db) =>
-			db.delete(experiences).where(eq(experiences.id, data.id)),
-		);
+		await withDb((db) => db.delete(experiences).where(eq(experiences.id, data.id)));
 		return { ok: true as const };
 	});
 
@@ -222,14 +209,10 @@ export const projectSchema = z.object({
 });
 export type ProjectInput = z.infer<typeof projectSchema>;
 
-export const listProjects = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(projects).orderBy(asc(projects.sort)),
-		);
-	},
-);
+export const listProjects = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(projects).orderBy(asc(projects.sort)));
+});
 export const saveProject = createServerFn({ method: "POST" })
 	.validator((i: unknown) => projectSchema.parse(i))
 	.handler(async ({ data }) => {
@@ -244,8 +227,7 @@ export const saveProject = createServerFn({ method: "POST" })
 					ok: false as const,
 					error: "Another project already uses that slug.",
 				};
-			if (rowId)
-				await db.update(projects).set(values).where(eq(projects.id, rowId));
+			if (rowId) await db.update(projects).set(values).where(eq(projects.id, rowId));
 			else await db.insert(projects).values(values);
 			return { ok: true as const };
 		});
@@ -283,14 +265,10 @@ export const serviceSchema = z.object({
 });
 export type ServiceInput = z.infer<typeof serviceSchema>;
 
-export const listServices = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(services).orderBy(asc(services.sort)),
-		);
-	},
-);
+export const listServices = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(services).orderBy(asc(services.sort)));
+});
 export const saveService = createServerFn({ method: "POST" })
 	.validator((i: unknown) => serviceSchema.parse(i))
 	.handler(async ({ data }) => {
@@ -305,8 +283,7 @@ export const saveService = createServerFn({ method: "POST" })
 					ok: false as const,
 					error: "Another service already uses that slug.",
 				};
-			if (rowId)
-				await db.update(services).set(values).where(eq(services.id, rowId));
+			if (rowId) await db.update(services).set(values).where(eq(services.id, rowId));
 			else await db.insert(services).values(values);
 			return { ok: true as const };
 		});
@@ -330,14 +307,10 @@ export const skillSchema = z.object({
 });
 export type SkillInput = z.infer<typeof skillSchema>;
 
-export const listSkills = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(skills).orderBy(asc(skills.category), asc(skills.sort)),
-		);
-	},
-);
+export const listSkills = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(skills).orderBy(asc(skills.category), asc(skills.sort)));
+});
 export const saveSkill = createServerFn({ method: "POST" })
 	.validator((i: unknown) => skillSchema.parse(i))
 	.handler(async ({ data }) => {
@@ -358,25 +331,90 @@ export const deleteSkill = createServerFn({ method: "POST" })
 		return { ok: true as const };
 	});
 
+/* ── Blog ── */
+export const blogPostSchema = z.object({
+	id: z.number().int().positive().optional(),
+	slug: z
+		.string()
+		.trim()
+		.min(2)
+		.max(120)
+		.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase-with-dashes"),
+	title: z.string().trim().min(1).max(200),
+	excerpt: z.string().trim().max(500).default(""),
+	body: z.string().trim().max(50000).default(""),
+	tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+	coverUrl: z.string().trim().max(500).default(""),
+	published: z.boolean().default(false),
+	translationOf: z.number().int().positive().nullable().default(null),
+});
+export type BlogPostInput = z.infer<typeof blogPostSchema>;
+
+export const listBlogPostsAdmin = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) =>
+		db.select().from(blogPosts).orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt)),
+	);
+});
+
+export const saveBlogPost = createServerFn({ method: "POST" })
+	.validator((i: unknown) => blogPostSchema.parse(i))
+	.handler(async ({ data }) => {
+		await requireOwner();
+		const { id: rowId, ...values } = data;
+		if (rowId && values.translationOf === rowId) {
+			return {
+				ok: false as const,
+				error: "A post cannot be a translation of itself.",
+			};
+		}
+		return withDb(async (db) => {
+			const clash = await db.query.blogPosts.findFirst({
+				where: eq(blogPosts.slug, values.slug),
+			});
+			if (clash && clash.id !== rowId) {
+				return {
+					ok: false as const,
+					error: "Another blog post already uses that slug.",
+				};
+			}
+			const existing = rowId
+				? await db.query.blogPosts.findFirst({
+						where: eq(blogPosts.id, rowId),
+					})
+				: null;
+			const publishedAt = existing?.publishedAt ?? (values.published ? new Date() : null);
+			if (rowId) {
+				await db
+					.update(blogPosts)
+					.set({ ...values, publishedAt })
+					.where(eq(blogPosts.id, rowId));
+			} else {
+				await db.insert(blogPosts).values({ ...values, publishedAt });
+			}
+			return { ok: true as const };
+		});
+	});
+
+export const deleteBlogPost = createServerFn({ method: "POST" })
+	.validator((i: unknown) => id.parse(i))
+	.handler(async ({ data }) => {
+		await requireOwner();
+		await withDb((db) => db.delete(blogPosts).where(eq(blogPosts.id, data.id)));
+		return { ok: true as const };
+	});
+
 /* ── Messages ── */
 /* ── Payments (PayPal) ── */
-export const listPayments = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(payments).orderBy(desc(payments.createdAt)).limit(200),
-		);
-	},
-);
+export const listPayments = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(payments).orderBy(desc(payments.createdAt)).limit(200));
+});
 
-export const listMessages = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		return withDb((db) =>
-			db.select().from(messages).orderBy(desc(messages.createdAt)).limit(200),
-		);
-	},
-);
+export const listMessages = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	return withDb((db) => db.select().from(messages).orderBy(desc(messages.createdAt)).limit(200));
+});
 export const setMessageRead = createServerFn({ method: "POST" })
 	.validator((i: unknown) =>
 		z.object({ id: z.number().int().positive(), read: z.boolean() }).parse(i),
@@ -384,10 +422,7 @@ export const setMessageRead = createServerFn({ method: "POST" })
 	.handler(async ({ data }) => {
 		await requireOwner();
 		await withDb((db) =>
-			db
-				.update(messages)
-				.set({ read: data.read })
-				.where(eq(messages.id, data.id)),
+			db.update(messages).set({ read: data.read }).where(eq(messages.id, data.id)),
 		);
 		return { ok: true as const };
 	});
@@ -405,16 +440,12 @@ const pushToken = z.object({
 	userAgent: z.string().max(400).default(""),
 });
 
-export const getPushStatus = createServerFn({ method: "GET" }).handler(
-	async () => {
-		await requireOwner();
-		const { isPushConfigured } = await import("#/server/push");
-		const [{ n }] = await withDb((db) =>
-			db.select({ n: count() }).from(pushTokens),
-		);
-		return { configured: isPushConfigured(), devices: n };
-	},
-);
+export const getPushStatus = createServerFn({ method: "GET" }).handler(async () => {
+	await requireOwner();
+	const { isPushConfigured } = await import("#/server/push");
+	const [{ n }] = await withDb((db) => db.select({ n: count() }).from(pushTokens));
+	return { configured: isPushConfigured(), devices: n };
+});
 
 export const registerPushToken = createServerFn({ method: "POST" })
 	.validator((i: unknown) => pushToken.parse(i))
@@ -436,21 +467,17 @@ export const unregisterPushToken = createServerFn({ method: "POST" })
 	.validator((i: unknown) => pushToken.pick({ token: true }).parse(i))
 	.handler(async ({ data }) => {
 		await requireOwner();
-		await withDb((db) =>
-			db.delete(pushTokens).where(eq(pushTokens.token, data.token)),
-		);
+		await withDb((db) => db.delete(pushTokens).where(eq(pushTokens.token, data.token)));
 		return { ok: true as const };
 	});
 
-export const sendTestPush = createServerFn({ method: "POST" }).handler(
-	async () => {
-		await requireOwner();
-		const { notifyOwnerPush } = await import("#/server/push");
-		const sent = await notifyOwnerPush({
-			title: "Test notification",
-			body: "Admin notifications are working.",
-			url: "/admin",
-		});
-		return { sent };
-	},
-);
+export const sendTestPush = createServerFn({ method: "POST" }).handler(async () => {
+	await requireOwner();
+	const { notifyOwnerPush } = await import("#/server/push");
+	const sent = await notifyOwnerPush({
+		title: "Test notification",
+		body: "Admin notifications are working.",
+		url: "/admin",
+	});
+	return { sent };
+});

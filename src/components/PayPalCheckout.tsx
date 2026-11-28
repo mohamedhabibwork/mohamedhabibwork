@@ -7,10 +7,7 @@ import { m } from "#/paraglide/messages";
 /** Public settings of the active PayPal app, from the server (`paypalPublicConfig`). The secret never leaves the server. */
 export type PayPalPublic = { clientId: string; env: "live" | "sandbox" };
 
-export const canPayOnline = (
-	price: Price | null,
-	paypal: PayPalPublic | null,
-): price is Price =>
+export const canPayOnline = (price: Price | null, paypal: PayPalPublic | null): price is Price =>
 	Boolean(price && paypal && PAYPAL_CURRENCIES.has(price.currency));
 
 type ButtonsActions = { restart: () => Promise<void> };
@@ -22,10 +19,7 @@ type PayPalNamespace = {
 	Buttons: (options: {
 		style?: Record<string, string | number>;
 		createOrder: () => Promise<string>;
-		onApprove: (
-			data: { orderID: string },
-			actions: ButtonsActions,
-		) => Promise<void>;
+		onApprove: (data: { orderID: string }, actions: ButtonsActions) => Promise<void>;
 		onError?: (error: unknown) => void;
 	}) => PayPalButtons;
 };
@@ -37,10 +31,7 @@ const sdks = new Map<string, Promise<PayPalNamespace>>();
  * Loads the PayPal JS SDK for a client id and currency (https://developer.paypal.com/sdk/js/configuration/).
  * Each load gets its own global via `data-namespace`, so navigating from a USD to a EUR service works without a reload.
  */
-function loadPayPal(
-	clientId: string,
-	currency: string,
-): Promise<PayPalNamespace> {
+function loadPayPal(clientId: string, currency: string): Promise<PayPalNamespace> {
 	const key = `${clientId}:${currency}`;
 	const cached = sdks.get(key);
 	if (cached) return cached;
@@ -56,18 +47,15 @@ function loadPayPal(
 		script.src = `https://www.paypal.com/sdk/js?${params}`;
 		script.async = true;
 		script.dataset.namespace = namespace;
-		script.onload = () => {
-			const paypal = (
-				window as unknown as Record<string, PayPalNamespace | undefined>
-			)[namespace];
-			if (paypal) resolve(paypal);
-			else
-				reject(new Error(`PayPal SDK loaded without the ${namespace} global`));
-		};
-		script.onerror = () => {
+		script.addEventListener("load", () => {
+			const sdk = (window as unknown as Record<string, PayPalNamespace | undefined>)[namespace];
+			if (sdk) resolve(sdk);
+			else reject(new Error(`PayPal SDK loaded without the ${namespace} global`));
+		});
+		script.addEventListener("error", () => {
 			sdks.delete(key);
 			reject(new Error("PayPal SDK failed to load"));
-		};
+		});
 		document.head.appendChild(script);
 	});
 	sdks.set(key, loading);
@@ -110,9 +98,9 @@ export function PayPalCheckout({
 		let buttons: PayPalButtons | null = null;
 		let cancelled = false;
 		loadPayPal(paypal.clientId, price.currency)
-			.then((paypal) => {
+			.then((sdk) => {
 				if (cancelled || !container.current) return;
-				buttons = paypal.Buttons({
+				buttons = sdk.Buttons({
 					style: {
 						layout: "vertical",
 						shape: "rect",
@@ -126,8 +114,7 @@ export function PayPalCheckout({
 							service: service.slug,
 							notes: notes.current,
 						});
-						if (!res.ok || !res.data.id)
-							throw new Error(res.data.error ?? m.pay_start_failed());
+						if (!res.ok || !res.data.id) throw new Error(res.data.error ?? m.pay_start_failed());
 						track("begin_checkout", {
 							currency: price.currency,
 							value: price.amount,
@@ -144,15 +131,14 @@ export function PayPalCheckout({
 							restart: boolean;
 						}>(`/api/paypal/orders/${orderID}/capture`);
 						if (res.data.restart) return actions.restart();
-						if (
-							!res.ok ||
-							!["COMPLETED", "PENDING"].includes(res.data.status ?? "")
-						) {
-							track("payment_failed", { item_id: service.slug, status: res.data.status ?? "error" });
+						if (!res.ok || !["COMPLETED", "PENDING"].includes(res.data.status ?? "")) {
+							track("payment_failed", {
+								item_id: service.slug,
+								status: res.data.status ?? "error",
+							});
 							setResult({
 								kind: "error",
-								message:
-									res.data.error ?? m.pay_incomplete(),
+								message: res.data.error ?? m.pay_incomplete(),
 							});
 							return;
 						}
@@ -243,11 +229,7 @@ export function PayPalCheckout({
 					padding: 12,
 				}}
 			/>
-			{loading && (
-				<p style={{ margin: 0, color: "var(--text-muted)" }}>
-					{m.pay_loading()}
-				</p>
-			)}
+			{loading && <p style={{ margin: 0, color: "var(--text-muted)" }}>{m.pay_loading()}</p>}
 			<div aria-live="polite">
 				{result?.kind === "error" && (
 					<Alert variant="danger" title={m.pay_not_paid()}>
@@ -255,9 +237,7 @@ export function PayPalCheckout({
 					</Alert>
 				)}
 			</div>
-			<p style={{ margin: 0, fontSize: 13, color: "var(--text-subtle)" }}>
-				{m.pay_footer()}
-			</p>
+			<p style={{ margin: 0, fontSize: 13, color: "var(--text-subtle)" }}>{m.pay_footer()}</p>
 		</div>
 	);
 }

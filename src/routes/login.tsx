@@ -8,7 +8,9 @@ export const Route = createFileRoute("/login")({
 	beforeLoad: async () => {
 		if ((await getSession()).signedIn) throw redirect({ to: "/admin" });
 	},
-	head: () => ({ meta: [{ title: "Sign in · mohamedhabib.work" }, { name: "robots", content: "noindex" }] }),
+	head: () => ({
+		meta: [{ title: "Sign in · mohamedhabib.work" }, { name: "robots", content: "noindex" }],
+	}),
 	component: Login,
 });
 
@@ -25,7 +27,13 @@ function Login() {
 		setBusy(true);
 		setError("");
 		try {
-			const res = await signIn({ data: { email: String(fd.get("email")), password: String(fd.get("password")), turnstile: token } });
+			const res = await signIn({
+				data: {
+					email: String(fd.get("email")),
+					password: String(fd.get("password")),
+					turnstile: token,
+				},
+			});
 			if (!res.ok) setError(res.error);
 			else await router.navigate({ to: "/admin" });
 		} catch {
@@ -37,7 +45,10 @@ function Login() {
 	}
 
 	return (
-		<main id="main" style={{ display: "grid", placeItems: "center", minHeight: "100dvh", padding: 16 }}>
+		<main
+			id="main"
+			style={{ display: "grid", placeItems: "center", minHeight: "100dvh", padding: 16 }}
+		>
 			<div className="mh-auth" style={{ width: "min(920px, 100%)" }}>
 				<div className="mh-auth__art">
 					<Logo size={30} />
@@ -50,12 +61,33 @@ function Login() {
 						<ThemeToggle />
 					</div>
 					<p className="mh-auth__sub">Dashboard for mohamedhabib.work</p>
-					{error && <Alert variant="danger" title="Couldn't sign in">{error}</Alert>}
-					<Input name="email" type="email" label="Email" leadingIcon="mail" autoComplete="username" required />
-					<Input name="password" type="password" label="Password" autoComplete="current-password" required />
+					{error && (
+						<Alert variant="danger" title="Couldn't sign in">
+							{error}
+						</Alert>
+					)}
+					<Input
+						name="email"
+						type="email"
+						label="Email"
+						leadingIcon="mail"
+						autoComplete="username"
+						required
+					/>
+					<Input
+						name="password"
+						type="password"
+						label="Password"
+						autoComplete="current-password"
+						required
+					/>
 					<Turnstile ref={turnstile} action="login" onToken={setToken} />
-					<Button type="submit" size="lg" block loading={busy} disabled={!token}>Sign in</Button>
-					<a className="mh-link" href="/" style={{ fontSize: 14 }}>← Back to the site</a>
+					<Button type="submit" size="lg" block loading={busy} disabled={!token}>
+						Sign in
+					</Button>
+					<a className="mh-link" href="/" style={{ fontSize: 14 }}>
+						← Back to the site
+					</a>
 				</form>
 			</div>
 		</main>

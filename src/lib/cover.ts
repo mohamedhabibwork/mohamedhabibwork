@@ -1,5 +1,11 @@
 /** Brand-coloured cover art for a project, generated from its data (no stored image needed). */
-type CoverInput = { title: string; subtitle: string; category: string; year: string; tech: string[] };
+type CoverInput = {
+	title: string;
+	subtitle: string;
+	category: string;
+	year: string;
+	tech: string[];
+};
 
 const W = 1200;
 const H = 630;
@@ -18,7 +24,14 @@ export function projectCoverSvg(p: CoverInput): string {
 	const ring = 260 + Math.round(r * 120);
 	const cx = 880 + Math.round(r * 160);
 	const cy = 140 + Math.round(r * 260);
-	const initials = p.title.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+	const initials = p.title
+		.replace(/[^A-Za-z0-9 ]/g, "")
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((w) => w[0])
+		.join("")
+		.toUpperCase();
 	const tech = p.tech.slice(0, 4).map((t, i) => {
 		const x = 80 + i * 250;
 		return `<g transform="translate(${x} 520)"><rect width="230" height="48" rx="24" fill="#14170f" stroke="#4b6316"/><text x="115" y="31" text-anchor="middle" font-size="20" fill="#c2f852">${esc(clip(t, 18))}</text></g>`;

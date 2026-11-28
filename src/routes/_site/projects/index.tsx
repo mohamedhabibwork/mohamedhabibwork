@@ -3,14 +3,7 @@ import { useMemo, useState } from "react";
 import { WorkIndex } from "#/components/cards";
 import { EmptyState, SectionHeading, Tabs } from "#/design-system/ui";
 import { mostlyArabic } from "#/lib/localized";
-import {
-	breadcrumbs,
-	jsonLd,
-	localizedUrl,
-	pageLocale,
-	pageTitle,
-	seo,
-} from "#/lib/seo";
+import { breadcrumbs, jsonLd, localizedUrl, pageLocale, pageTitle, seo } from "#/lib/seo";
 import { m } from "#/paraglide/messages";
 import { getLocale } from "#/paraglide/runtime";
 import { getProjects } from "#/server/fn/public";
@@ -21,16 +14,10 @@ export const Route = createFileRoute("/_site/projects/")({
 	loader: () => getProjects({ data: { locale: getLocale() } }),
 	head: ({ loaderData }) => {
 		const rows = loaderData ?? [];
-		const page = pageLocale(
-			"/projects",
-			mostlyArabic(rows.map((r) => r.hasArabic)),
-		);
+		const page = pageLocale("/projects", mostlyArabic(rows.map((r) => r.hasArabic)));
 		const { contentLocale: locale } = page;
 		const base = seo({
-			title: pageTitle(
-				m.projects_seo_title({}, { locale }),
-				m.nav_projects({}, { locale }),
-			),
+			title: pageTitle(m.projects_seo_title({}, { locale }), m.nav_projects({}, { locale })),
 			description: m.projects_seo_description(
 				{
 					count: rows.length,
@@ -57,9 +44,7 @@ export const Route = createFileRoute("/_site/projects/")({
 			...base,
 			scripts: [
 				jsonLd(list),
-				jsonLd(
-					breadcrumbs(locale, [m.nav_projects({}, { locale }), "/projects"]),
-				),
+				jsonLd(breadcrumbs(locale, [m.nav_projects({}, { locale }), "/projects"])),
 			],
 		};
 	},

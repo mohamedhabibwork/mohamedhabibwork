@@ -10,11 +10,22 @@ const PBKDF2_ITERATIONS = 100_000;
 const enc = new TextEncoder();
 const toHex = (buf: ArrayBuffer | Uint8Array) =>
 	[...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-const fromHex = (hex: string): Uint8Array<ArrayBuffer> => new Uint8Array(hex.match(/.{2}/g)?.map((h) => Number.parseInt(h, 16)) ?? []);
+const fromHex = (hex: string): Uint8Array<ArrayBuffer> =>
+	new Uint8Array(hex.match(/.{2}/g)?.map((h) => Number.parseInt(h, 16)) ?? []);
 
-async function pbkdf2(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<string> {
-	const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-	const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, key, 256);
+async function pbkdf2(
+	password: string,
+	salt: Uint8Array<ArrayBuffer>,
+	iterations: number,
+): Promise<string> {
+	const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
+		"deriveBits",
+	]);
+	const bits = await crypto.subtle.deriveBits(
+		{ name: "PBKDF2", hash: "SHA-256", salt, iterations },
+		key,
+		256,
+	);
 	return toHex(bits);
 }
 
@@ -39,10 +50,15 @@ export async function verifyPassword(password: string, stored: string): Promise<
 }
 
 export function adminCredentials(): { email: string; passwordHash: string } {
-	const email = process.env.ADMIN_EMAIL || "admin@mohamedhabib.work";
-	const passwordHash = process.env.ADMIN_PASSWORD_HASH || "pbkdf2:100000:<salt>:<hash>";
-	if (!email || !passwordHash) {
-		throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD_HASH must be set (see .env.example)");
+	const email = process.env.ADMIN_EMAIL?.trim();
+	const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+	if (
+		!email ||
+		!passwordHash ||
+		passwordHash.includes("<salt>") ||
+		passwordHash.includes("<hash>")
+	) {
+		throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD_HASH must be configured (see .env.example)");
 	}
 	return { email: email.toLowerCase(), passwordHash };
 }

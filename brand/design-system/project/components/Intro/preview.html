@@ -1,0 +1,15 @@
+<!-- @dsCard group="Site" height=1376 width=1100 -->
+<div class="mh-pv-single"><section class="mh-pv"><div class="mh-pv__toggle" id="t"></div><div id="d"></div></section></div>
+<script>
+(function () {
+  var h = React.createElement, M = window.MH;
+  function Demo() {
+    return h("div",{className:"mh-stack",style:{gap:32}},
+  h(M.Intro,{title:"Senior Full-Stack Engineer & team leader.",lead:"Microservices, cloud-native and scalable systems — from product requirements to production.",actions:[h(M.Button,{key:1,size:"lg",trailingIcon:"arrow-right"},"See my work"),h(M.Button,{key:2,size:"lg",variant:"outline",leadingIcon:"download"},"Download CV")],now:[{label:"Currently",value:"Senior Full Stack Developer at BlackStone eIT"},{label:"Based in",value:"Cairo, Egypt · Remote worldwide"},{label:"Availability",value:"Open to cloud-native, high-impact products · replies within 24 hours",live:true}]}),
+  h("div",{lang:"ar",dir:"rtl"},h(M.Intro,{title:"مهندس برمجيات متكامل أول وقائد فريق.",lead:"مهندس برمجيات أول وقائد فريق بخبرة تتجاوز ٧ سنوات في بناء منصات ويب قابلة للتوسّع لقطاعات النقل والرعاية الصحية والتقنية المالية.",actions:[h(M.Button,{key:1,size:"lg",trailingIcon:"arrow-right"},"شاهد أعمالي"),h(M.Button,{key:2,size:"lg",variant:"outline",leadingIcon:"download"},"حمّل السيرة الذاتية")],now:[{label:"المقر",value:"القاهرة، مصر · عن بُعد حول العالم"},{label:"التوفّر",value:"متاح للمنتجات السحابية عالية الأثر · أردّ خلال ٢٤ ساعة",live:true}]})));
+  }
+  M.loadAssets("../../design-system.json");
+  ReactDOM.createRoot(document.getElementById("t")).render(h(M.ThemeToggle, { persist: false }));
+  ReactDOM.createRoot(document.getElementById("d")).render(h(Demo));
+})();
+</script>

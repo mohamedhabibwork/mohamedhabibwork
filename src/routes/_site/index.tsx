@@ -1,21 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OfferList, PostList, WorkIndex } from "#/components/cards";
 import { ContactForm } from "#/components/site";
-import {
-	Alert,
-	Icon,
-	LinkButton,
-	SectionHeading,
-	SkillMeter,
-	Timeline,
-} from "#/design-system/ui";
-import {
-	contactPoints,
-	parsePrice,
-	serviceOffer,
-	telHref,
-	whatsappHref,
-} from "#/lib/contact";
+import { Alert, Icon, LinkButton, SectionHeading, SkillMeter, Timeline } from "#/design-system/ui";
+import { contactPoints, parsePrice, serviceOffer, telHref, whatsappHref } from "#/lib/contact";
 import { homeProjects } from "#/lib/localized";
 import {
 	absoluteUrl,
@@ -42,9 +29,7 @@ export const Route = createFileRoute("/_site/")({
 		const homeUrl = localizedUrl("/", locale);
 		const name = p?.name ?? SITE_NAME;
 		// Headline reads "Senior Full-Stack Engineer · .NET Core & C# · …"; the first part is the role.
-		const role =
-			p?.headline.split(/[·|]/)[0].trim() ||
-			m.home_default_role({}, { locale });
+		const role = p?.headline.split(/[·|]/)[0].trim() || m.home_default_role({}, { locale });
 		const title =
 			[m.home_title({ name, role }, { locale }), `${name} · ${role}`].find(
 				(t) => t.length <= TITLE_MAX,
@@ -69,12 +54,8 @@ export const Route = createFileRoute("/_site/")({
 			contactPoint: contactPoints(p),
 			url: homeUrl,
 			image: absoluteUrl("/brand/images/profile.jpg"),
-			...(p.location
-				? { homeLocation: { "@type": "Place", name: p.location } }
-				: {}),
-			...(current
-				? { worksFor: { "@type": "Organization", name: current.company } }
-				: {}),
+			...(p.location ? { homeLocation: { "@type": "Place", name: p.location } } : {}),
+			...(current ? { worksFor: { "@type": "Organization", name: current.company } } : {}),
 			alumniOf: p.education.map((e) => ({
 				"@type": "EducationalOrganization",
 				name: e.school,
@@ -142,8 +123,7 @@ function Home() {
 				<section className="intro" aria-labelledby="hero-title">
 					<div>
 						<h1 className="intro__title" id="hero-title">
-							{p.headline.split(/[·|&]/)[0].trim()}{" "}
-							<em>{m.home_hero_suffix()}</em>
+							{p.headline.split(/[·|&]/)[0].trim()} <em>{m.home_hero_suffix()}</em>
 						</h1>
 						<p className="intro__lead">{p.tagline}</p>
 						<div className="intro__actions">
@@ -165,21 +145,24 @@ function Home() {
 					<dl className="now">
 						{current && (
 							<div>
-								<dt>Currently</dt>
+								<dt>{m.home_currently()}</dt>
 								<dd>
-									{current.role} at {current.company}
+									{m.home_role_at({
+										role: current.role,
+										company: current.company,
+									})}
 								</dd>
 							</div>
 						)}
 						{p.location && (
 							<div>
-								<dt>Based in</dt>
+								<dt>{m.home_based_in()}</dt>
 								<dd>{p.location}</dd>
 							</div>
 						)}
 						{p.availability && (
 							<div>
-								<dt>Availability</dt>
+								<dt>{m.home_availability()}</dt>
 								<dd className="now__live">{p.availability}</dd>
 							</div>
 						)}
@@ -200,15 +183,8 @@ function Home() {
 				<Projects projects={data.projects} />
 				<Services services={data.services} />
 				<Experience items={data.experiences} />
-				<Skills
-					skills={data.skills}
-					projects={data.projects}
-					roles={data.experiences}
-				/>
-				<Credentials
-					education={p.education}
-					certifications={p.certifications}
-				/>
+				<Skills skills={data.skills} projects={data.projects} roles={data.experiences} />
+				<Credentials education={p.education} certifications={p.certifications} />
 				<Writing posts={data.latestPosts} />
 				<Contact profile={p} services={data.services} />
 			</main>
@@ -226,11 +202,7 @@ function Projects({ projects }: { projects: Portfolio["projects"] }) {
 				title={m.nav_projects()}
 				description={m.home_projects_description()}
 				action={
-					<LinkButton
-						href={localizeHref("/projects")}
-						variant="ghost"
-						trailingIcon="arrow-right"
-					>
+					<LinkButton href={localizeHref("/projects")} variant="ghost" trailingIcon="arrow-right">
 						{m.home_all_projects({ count: projects.length })}
 					</LinkButton>
 				}
@@ -242,11 +214,7 @@ function Projects({ projects }: { projects: Portfolio["projects"] }) {
 
 function Experience({ items }: { items: Portfolio["experiences"] }) {
 	return (
-		<section
-			className="site-section"
-			id="experience"
-			aria-labelledby="exp-title"
-		>
+		<section className="site-section" id="experience" aria-labelledby="exp-title">
 			<SectionHeading
 				id="exp-title"
 				eyebrow={m.home_experience_eyebrow()}
@@ -285,11 +253,7 @@ function Skills({
 }) {
 	const groups = [...new Set(skills.map((s) => s.category))];
 	return (
-		<section
-			className="site-section"
-			id="skills"
-			aria-labelledby="skills-title"
-		>
+		<section className="site-section" id="skills" aria-labelledby="skills-title">
 			<SectionHeading
 				id="skills-title"
 				eyebrow={m.home_skills_eyebrow()}
@@ -334,9 +298,7 @@ function SkillRow({
 			<SkillMeter skills={[s]} />
 			<p className="skill-row__evidence">
 				{s.years ? (
-					<span className="skill-row__years">
-						{m.home_skill_years({ years: s.years })}
-					</span>
+					<span className="skill-row__years">{m.home_skill_years({ years: s.years })}</span>
 				) : null}
 				{evidence.companies.length > 0 && (
 					<span>
@@ -379,11 +341,7 @@ function Credentials({
 }) {
 	if (education.length === 0 && certifications.length === 0) return null;
 	return (
-		<section
-			className="site-section"
-			id="education"
-			aria-labelledby="edu-title"
-		>
+		<section className="site-section" id="education" aria-labelledby="edu-title">
 			<SectionHeading
 				id="edu-title"
 				eyebrow={m.home_credentials_eyebrow()}
@@ -437,11 +395,7 @@ function Contact({
 	services: Portfolio["services"];
 }) {
 	return (
-		<section
-			className="site-section"
-			id="contact"
-			aria-labelledby="contact-title"
-		>
+		<section className="site-section" id="contact" aria-labelledby="contact-title">
 			<SectionHeading
 				id="contact-title"
 				eyebrow={m.common_contact_eyebrow()}
@@ -457,19 +411,13 @@ function Contact({
 					{profile.phone && (
 						<li>
 							<Icon name="phone" />
-							<a href={telHref(profile.phone)}>
-								{m.home_call({ phone: profile.phone })}
-							</a>
+							<a href={telHref(profile.phone)}>{m.home_call({ phone: profile.phone })}</a>
 						</li>
 					)}
 					{profile.phone && (
 						<li>
 							<Icon name="send" />
-							<a
-								href={whatsappHref(profile.phone)}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
+							<a href={whatsappHref(profile.phone)} target="_blank" rel="noopener noreferrer">
 								{m.home_whatsapp_me()}
 							</a>
 						</li>
@@ -483,11 +431,7 @@ function Contact({
 					{profile.linkedin && (
 						<li>
 							<Icon name="linkedin" />
-							<a
-								href={profile.linkedin}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
+							<a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
 								LinkedIn
 							</a>
 						</li>
@@ -495,11 +439,7 @@ function Contact({
 					{profile.github && (
 						<li>
 							<Icon name="github" />
-							<a
-								href={profile.github}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
+							<a href={profile.github} target="_blank" rel="noopener noreferrer">
 								GitHub
 							</a>
 						</li>
@@ -514,21 +454,13 @@ function Contact({
 function Services({ services }: { services: Portfolio["services"] }) {
 	if (services.length === 0) return null;
 	return (
-		<section
-			className="site-section"
-			id="services"
-			aria-labelledby="services-title"
-		>
+		<section className="site-section" id="services" aria-labelledby="services-title">
 			<SectionHeading
 				id="services-title"
 				eyebrow={m.home_services_eyebrow()}
 				title={m.nav_services()}
 				action={
-					<LinkButton
-						href={localizeHref("/services")}
-						variant="ghost"
-						trailingIcon="arrow-right"
-					>
+					<LinkButton href={localizeHref("/services")} variant="ghost" trailingIcon="arrow-right">
 						{m.home_all_services()}
 					</LinkButton>
 				}
@@ -541,21 +473,13 @@ function Services({ services }: { services: Portfolio["services"] }) {
 function Writing({ posts }: { posts: Portfolio["latestPosts"] }) {
 	if (posts.length === 0) return null;
 	return (
-		<section
-			className="site-section"
-			id="writing"
-			aria-labelledby="writing-title"
-		>
+		<section className="site-section" id="writing" aria-labelledby="writing-title">
 			<SectionHeading
 				id="writing-title"
 				eyebrow={m.blog_eyebrow()}
 				title={m.nav_blog()}
 				action={
-					<LinkButton
-						href={localizeHref("/blog")}
-						variant="ghost"
-						trailingIcon="arrow-right"
-					>
+					<LinkButton href={localizeHref("/blog")} variant="ghost" trailingIcon="arrow-right">
 						{m.nav_blog()}
 					</LinkButton>
 				}

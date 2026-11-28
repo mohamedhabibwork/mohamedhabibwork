@@ -1,0 +1,13 @@
+<!-- @dsCard group="Site" height=526 width=1100 -->
+<div class="mh-pv-single"><section class="mh-pv"><div class="mh-pv__toggle" id="t"></div><div id="d"></div></section></div>
+<script>
+(function () {
+  var h = React.createElement, M = window.MH;
+  function Demo() {
+    return h(M.WorkIndex,{label:"Selected work",items:[{year:"2021–2023",title:"TOO APP",category:"Transportation",stack:["Laravel","GoLang","MySQL"],summary:"Full-stack ride-hailing platform with real-time GPS tracking, payment gateways, driver management and ERP/CRM."},{year:"2024–2025",title:"Team1",category:"Healthcare",stack:["Laravel","Node.js","MySQL"],summary:"Healthcare transport coordination with real-time emergency dispatch, medical team chat and patient tracking."},{year:"2022",title:"Mappy",category:"Navigation",stack:["ASP.NET","React","PostgreSQL"],summary:"Custom mapping engine with navigation, location services, route optimisation and enterprise mapping APIs."}]});
+  }
+  M.loadAssets("../../design-system.json");
+  ReactDOM.createRoot(document.getElementById("t")).render(h(M.ThemeToggle, { persist: false }));
+  ReactDOM.createRoot(document.getElementById("d")).render(h(Demo));
+})();
+</script>

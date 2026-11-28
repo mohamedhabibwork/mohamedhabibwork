@@ -6,6 +6,7 @@
 
 - **Structure from LEAP.** The token layers (surface / text / line / state), the component families and their APIs (Button's five variants and three sizes, Badge's six tones, Input's label-hint-error contract, OTP input, Stepper, DataTable…), the 4px spacing grid and the shadow roles are extracted from the LEAP web app (`Leap-pm-web/src/styles.css`, `src/components`).
 - **Identity from the MH logo.** LEAP's indigo and sky become `lime-500` (#c2f852, sampled from the master artwork) on `carbon-950`. LEAP's soft 12–20px radii shrink to 2–8px to echo the mark's slanted, cut strokes.
+- **Layouts and copy from the live site.** The fluid display sizes, the editorial rows, the motion timings and the Arabic rules are read from [mohamedhabib.work](https://mohamedhabib.work) (`src/site.css`, `src/styles.css`, `src/design-system/motion.tsx`). Preview copy is the site's real content.
 - **Source files** live in the site repo at `brand/`: `brand/logo` (the kit plus `build_logo.py`), `brand/fonts`, and `brand/design-system` (this system's sources plus `build_ds.py`).
 
 ## Logo
@@ -46,12 +47,67 @@ The mark is three slanted planes, an **M** and an **H** that share their middle 
 
 All four faces are bundled as WOFF2 under `fonts/` (Google Fonts, SIL Open Font License). Display text is uppercase only for the name and eyebrows; headings are sentence case.
 
+**Fluid display sizes.** The big titles scale with the viewport instead of jumping at breakpoints. Use the `fluid-*` tokens as the font size and keep the weight and line height of the matching display style:
+
+| Token | Range | Where |
+|---|---|---|
+| `fluid-hero` | 44px to 104px | Home intro title (`Intro`) |
+| `fluid-case` | 40px to 88px | Case-study and service titles |
+| `fluid-page` | 32px to 56px | Page and section titles (`PageHead`) |
+| `fluid-row` | 22px to 30px | Row titles in `WorkIndex` and `PostList` |
+
+Reading text stays on the fixed scale. Don't add display sizes between these steps.
+
 ## Shape, space, depth
 
 - Radii: `radius-sm` 2px (badges, checkboxes, tooltips), `radius-control` 4px (buttons, inputs, tabs), `radius-card` 8px (cards, dialogs). `radius-round` is for avatars, switches and dots only, never buttons.
 - Spacing is a 4px grid (`space-1` … `space-24`). Cards pad `space-6`; sections are `space-16` apart.
 - **Borders over shadows.** Cards use `line`; `shadow-raised` is for things that float (menus, toasts, dialogs). Focus is always `shadow-focus`, a lime ring.
 - Motif: the mark's **slant** (≈33°) appears as parallelogram nodes in Timeline and the EmptyState icon tile. Use it sparingly, once per view.
+
+## Motion
+
+Motion confirms what just happened or leads the eye once. It never loops for decoration, with one exception: the Availability dot.
+
+| Token | Value | Use |
+|---|---|---|
+| `duration-fast` | 150ms | Colour and border changes on hover and focus |
+| `duration-base` | 180ms | Small parts fading or scaling in (the work-row cover, tooltips) |
+| `duration-slow` | 250ms | Layout shifts: the header shrinking on scroll, accordions, drawers |
+| `duration-reveal` | 600ms | A block entering the first time it scrolls into view: 24px rise plus fade |
+| `duration-count` | 1400ms | Fact numbers counting up, once |
+| `stagger-step` | 80ms | Delay between siblings entering together (35ms between words of a split headline) |
+| `ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Every entrance, so the site moves with one rhythm |
+| `ease-standard` | `ease` | Hover and state changes |
+
+- **Entrances play once.** Scrolling back up never replays them.
+- **Reduced motion renders the final state.** Under `prefers-reduced-motion` there is no rise, no count-up and no pulse; nothing is hidden waiting for an animation.
+- **Content never depends on JavaScript.** Anything that starts hidden for a reveal is forced visible by a `<noscript>` style.
+- **Hover moves colour, not position.** Rows and links change to `accent-text`; cards change their border. Nothing lifts or grows on hover except the work-row cover.
+- The site's React primitives (`Reveal`, `Stagger`, `SplitText`, `CountUp`, `Magnetic`, `PageTransition`, `ScrollProgress`) live in the site repo at `src/design-system/motion.tsx` and read these values. They need motion.dev, so they are not part of `bundle.js`.
+
+## Arabic and RTL
+
+The site is bilingual and the blog is written in Arabic, so Arabic is a first language of this system, not a translation layer.
+
+- **Switch it on with markup.** Put `lang="ar" dir="rtl"` on `<html>`, or on any Arabic run inside an English page (a post title in a list). `bundle.css` does the rest.
+- **Face.** Readex Pro leads the stack for Arabic; Latin words inside Arabic text fall to Poppins, and display titles keep Barlow for their Latin words.
+- **No tracking, no uppercase.** Arabic letters join, and letter-spacing pulls them apart. Every tracked label (eyebrows, table headers, badges) drops to zero tracking under `lang="ar"`. Use `ar-eyebrow`: weight and `accent-text` carry the role instead.
+- **More room.** Arabic sets one step larger and looser: `ar-body` is 16px/28px against 15px/24px, display titles use a 1.4 line height (Latin uses 0.95 to 1.1), and nothing goes below 13px.
+- **Direction.** Write layout with logical properties (`inline-start`, `inline-end`, `text-align: start`) so it mirrors on its own; the site components (Intro, WorkIndex, OfferList, PostList) do. Icons that point (arrows, chevrons, send) flip; icons that depict (search, mail, code) don't.
+- **Mixed text.** English technical terms stay in Latin inside Arabic sentences ("الـ deploy", "PostgreSQL"). Code, commands, version numbers and prices stay left-to-right in JetBrains Mono or Poppins.
+- **Check older components in RTL before using them on an Arabic page.** About 44 declarations in `bundle.css` still use physical `left` / `right` (switch thumb, tooltip, drawer, sidebar, the Hero art); they read correctly but do not mirror.
+- **The logo stays Latin.** There is no Arabic lockup. On Arabic pages use the same lockup; write the name محمد حبيب in Readex Pro only in running text, never as a substitute wordmark.
+
+| Style | Size / line | Use |
+|---|---|---|
+| `ar-display` | 48px / 68px, 700 | Page heroes |
+| `ar-h1` | 32px / 48px, 700 | Page titles |
+| `ar-h2` | 24px / 36px, 600 | Section titles |
+| `ar-h3` | 18px / 30px, 600 | Card and row titles |
+| `ar-body` | 16px / 28px, 400 | Reading text |
+| `ar-small` | 14px / 24px, 400 | Helper text, captions |
+| `ar-eyebrow` | 13px / 20px, 600 | Kickers, no tracking |
 
 ## Iconography
 
@@ -65,9 +121,34 @@ All four faces are bundled as WOFF2 under `fonts/` (Google Fonts, SIL Open Font 
 - CV template thumbnails are **Assets → Templates** (`cv-modern.svg`, `cv-classic.svg`, `cv-compact.svg`); `TemplatePicker` shows them, and a template entry may pass its own `src`.
 - No filled or duotone icons, no emoji. The one exception is `star`, filled when a Rating is on.
 
+## Name and title
+
+One name and two titles, each with one job. Don't write the role any other way.
+
+| | English | Arabic | Where |
+|---|---|---|---|
+| Name | **Mohamed Habib** | محمد حبيب | Everywhere. One spelling: not Mohammad, not Mohammed |
+| Descriptor | **Tech Lead** | قائد تقني | The lockup, eyebrows, social handles, anywhere two words must do |
+| Full title | **Senior Full-Stack Engineer & Team Leader** | مهندس برمجيات متكامل أول وقائد فريق | Page titles, the home intro, CV header, bios, meta descriptions |
+
+- Past job titles in Experience stay exactly as they were held ("Senior Full Stack Developer", "Back End Developer · Team Lead"). They are history, not the self-description.
+- "Full-stack" is hyphenated when it describes something ("full-stack engineer").
+- One line that says what he does: "Microservices, cloud-native and scalable systems — from product requirements to production."
+- One line for footers and bios: "Tech lead and full-stack engineer building reliable products for teams across the Middle East and Europe."
+
 ## Voice
 
-Direct, technical, calm. Sentence case, verb-first buttons ("Deploy to staging"), numbers over adjectives ("82% coverage", not "great coverage"). No exclamation marks.
+Direct, technical, calm. First person singular: "I build", never "we".
+
+- **Sentence case, verb-first buttons**: "See my work", "Download CV", "Send message". No exclamation marks.
+- **Numbers over adjectives**: "7+ years", "50+ projects", "replies within 24 hours", not "extensive experience" or "fast response".
+- **Every number and quote is real.** Facts on the page are read as claims, so they match the CV. Testimonials are a client's own words with permission; until there are some, the site has no testimonial section, and previews here use labelled placeholders.
+- **Say what the client gets.** A service summary is one sentence about the outcome ("Live GPS tracking, dispatch and notifications for fleets"), not a list of technologies.
+- **Prices are stated plainly**: "$100 / hour". Where there is no fixed price, say "Ask for a quote".
+
+**Arabic has two registers, one per surface.** Site interface, service pages and the CV use Modern Standard Arabic ("شاهد أعمالي", "لنبنِ شيئًا معًا"). Blog posts use Egyptian colloquial with English technical terms left in Latin ("ليه COUNT بطيء في PostgreSQL؟"). Don't mix the two inside one surface.
+
+**Numerals.** In Arabic sentences write quantities in Arabic-Indic digits ("٧ سنوات", "٢٤ ساعة"). Keep Western digits for version numbers, code, prices, sizes and phone numbers ("Go 1.27", "$100", "594B").
 
 ## Theme switching
 
@@ -96,7 +177,8 @@ Every component preview here has the toggle in its corner, so you can check both
 - **Forms:** Input, Textarea, Select, SearchInput, OtpInput, Checkbox, RadioGroup, Switch, SegmentedControl, Slider, RangeSlider, NumberInput, PasswordInput, PhoneInput, DateRangeField, Rating, SwatchPicker, RichTextEditor, TagInput, FileDrop, FormSection.
 - **Feedback:** Alert, Toast, Banner, Modal, Drawer (right, left, bottom sheet), Tooltip, Spinner, Skeleton, EmptyState.
 - **Data:** DataTable, DescriptionList, ActivityFeed, BarChart, Sparkline, CodeBlock.
-- **Site (portfolio):** Hero, SectionHeading, ProjectCard, ServiceCard, Testimonial, Carousel, SkillMeter, SocialLinks, PostCard, CtaBand, Footer.
+- **Site (as shipped):** Intro, Facts, PageHead, WorkIndex, OfferList, PostList, Availability, SpecPanel. These are the layouts mohamedhabib.work uses: lists are hairline rows, not card grids.
+- **Site (cards and bands):** Hero, SectionHeading, ProjectCard, ServiceCard, Testimonial, Carousel, SkillMeter, SocialLinks, PostCard, CtaBand, Footer. Use a card only where a picture has to lead.
 - **Admin:** AppShell, Sidebar, Topbar, Toolbar, BulkActionBar, DropdownMenu, CommandPalette.
 - **CV builder:** PhotoUpload, SectionEditor, RepeatableList, CompletenessMeter, TemplatePicker, CvPreview.
 - **Pages:** PortfolioPage, AdminDashboardPage, SignInPage, CvBuilderPage. Each is built only from the parts above; use them as reference layouts.

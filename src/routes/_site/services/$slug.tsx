@@ -3,21 +3,9 @@ import { useEffect } from "react";
 import { OfferList } from "#/components/cards";
 import { canPayOnline, PayPalCheckout } from "#/components/PayPalCheckout";
 import { ContactForm } from "#/components/site";
-import {
-	ChipList,
-	EmptyState,
-	Icon,
-	LinkButton,
-	SectionHeading,
-} from "#/design-system/ui";
+import { ChipList, EmptyState, Icon, LinkButton, SectionHeading } from "#/design-system/ui";
 import { trackView } from "#/lib/analytics";
-import {
-	parseCheckoutPrice,
-	parsePrice,
-	serviceOffer,
-	telHref,
-	whatsappHref,
-} from "#/lib/contact";
+import { parseCheckoutPrice, parsePrice, serviceOffer, telHref, whatsappHref } from "#/lib/contact";
 import {
 	breadcrumbs,
 	jsonLd,
@@ -53,10 +41,7 @@ export const Route = createFileRoute("/_site/services/$slug")({
 		const { contentLocale: locale } = page;
 		const price = parsePrice(s.startingAt);
 		const base = seo({
-			title: pageTitle(
-				price ? `${s.title} — ${s.startingAt}` : s.title,
-				s.title,
-			),
+			title: pageTitle(price ? `${s.title} — ${s.startingAt}` : s.title, s.title),
 			description: s.summary,
 			...page,
 		});
@@ -86,13 +71,7 @@ export const Route = createFileRoute("/_site/services/$slug")({
 			...base,
 			scripts: [
 				jsonLd(service),
-				jsonLd(
-					breadcrumbs(
-						locale,
-						[m.nav_services({}, { locale }), "/services"],
-						[s.title, path],
-					),
-				),
+				jsonLd(breadcrumbs(locale, [m.nav_services({}, { locale }), "/services"], [s.title, path])),
 			],
 		};
 	},
@@ -102,11 +81,7 @@ export const Route = createFileRoute("/_site/services/$slug")({
 				icon="search"
 				title={m.service_not_found_title()}
 				description={m.service_not_found_body()}
-				action={
-					<LinkButton href={localizeHref("/services")}>
-						{m.service_see_all()}
-					</LinkButton>
-				}
+				action={<LinkButton href={localizeHref("/services")}>{m.service_see_all()}</LinkButton>}
 			/>
 		</main>
 	),
@@ -116,6 +91,8 @@ export const Route = createFileRoute("/_site/services/$slug")({
 function ServicePage() {
 	const { service: s, others, owner, paypal } = Route.useLoaderData();
 	const price = parsePrice(s.startingAt);
+	const priceAmount = price?.amount;
+	const priceCurrency = price?.currency;
 	// Services with one exact price in a PayPal currency are paid on the page; others go to the enquiry form.
 	const checkoutPrice = parseCheckoutPrice(s.startingAt);
 	const payable = canPayOnline(checkoutPrice, paypal);
@@ -124,8 +101,16 @@ function ServicePage() {
 		.map((t) => t.trim())
 		.filter(Boolean);
 	useEffect(
-		() => trackView("service", s.slug, s.title, price ?? undefined),
-		[s.slug, s.title, price?.amount, price?.currency],
+		() =>
+			trackView(
+				"service",
+				s.slug,
+				s.title,
+				priceAmount !== undefined && priceCurrency
+					? { amount: priceAmount, currency: priceCurrency }
+					: undefined,
+			),
+		[s.slug, s.title, priceAmount, priceCurrency],
 	);
 	return (
 		<>
@@ -166,11 +151,11 @@ function ServicePage() {
 							</section>
 						)}
 					</div>
-					<aside className="spec" aria-label="Pricing and booking">
+					<aside className="spec" aria-label={m.service_pricing_label()}>
 						<dl>
 							<div>
-								<dt>Starting at</dt>
-								<dd className="spec__price">{s.startingAt || "Quote"}</dd>
+								<dt>{m.service_starting_at()}</dt>
+								<dd className="spec__price">{s.startingAt || m.service_quote()}</dd>
 							</div>
 						</dl>
 						<div className="spec__actions">
@@ -185,11 +170,7 @@ function ServicePage() {
 										: m.service_request({ price: s.startingAt })}
 							</LinkButton>
 							{owner?.phone && (
-								<LinkButton
-									href={telHref(owner.phone)}
-									variant="outline"
-									leadingIcon="phone"
-								>
+								<LinkButton href={telHref(owner.phone)} variant="outline" leadingIcon="phone">
 									{m.service_call()}
 								</LinkButton>
 							)}
@@ -214,11 +195,7 @@ function ServicePage() {
 				</div>
 
 				{payable && paypal && (
-					<section
-						className="site-section"
-						id="book"
-						aria-labelledby="book-title"
-					>
+					<section className="site-section" id="book" aria-labelledby="book-title">
 						<SectionHeading
 							id="book-title"
 							eyebrow={m.service_book_eyebrow()}
@@ -233,11 +210,7 @@ function ServicePage() {
 					</section>
 				)}
 
-				<section
-					className="site-section"
-					id="enquire"
-					aria-labelledby="enquire-title"
-				>
+				<section className="site-section" id="enquire" aria-labelledby="enquire-title">
 					<SectionHeading
 						id="enquire-title"
 						eyebrow={m.common_contact_eyebrow()}

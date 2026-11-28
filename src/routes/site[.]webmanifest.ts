@@ -20,7 +20,12 @@ export const Route = createFileRoute("/site.webmanifest")({
 						{ src: "/icon-512.png", sizes: "512x512", type: "image/png" },
 					],
 				};
-				return Response.json(manifest, { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" } });
+				return Response.json(manifest, {
+					headers: {
+						"Content-Type": "application/manifest+json",
+						"Cache-Control": "public, max-age=86400",
+					},
+				});
 			},
 		},
 	},

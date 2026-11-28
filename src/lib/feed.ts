@@ -2,8 +2,7 @@ import { dominantPostLocale } from "#/lib/blog";
 import { localizedUrl, SITE_NAME, SITE_URL, truncate } from "#/lib/seo";
 import type { Locale } from "#/paraglide/runtime";
 
-export const escapeXml = (s: string) =>
-	s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escapeXml = (s: string) => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export const RSS_PATH = "/rss.xml";
 export const RSS_TITLE = `${SITE_NAME} — Blog`;
@@ -25,9 +24,7 @@ const rssItem = (post: FeedPost) => {
 		`<title>${escapeXml(post.title)}</title>`,
 		`<link>${url}</link>`,
 		`<guid isPermaLink="true">${url}</guid>`,
-		post.publishedAt
-			? `<pubDate>${post.publishedAt.toUTCString()}</pubDate>`
-			: "",
+		post.publishedAt ? `<pubDate>${post.publishedAt.toUTCString()}</pubDate>` : "",
 		`<description>${escapeXml(truncate(post.excerpt || post.body || ""))}</description>`,
 		...post.tags.map((tag) => `<category>${escapeXml(tag)}</category>`),
 		"</item>",

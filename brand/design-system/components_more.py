@@ -68,7 +68,7 @@ The opening block of a page: eyebrow, an uppercase Barlow headline with one lime
   art?: boolean;
   children?: ReactNode;
 """, """
-h(M.Hero,{eyebrow:"Tech Lead · Cairo / Remote",title:"I build platforms that",highlight:"ship.",lead:"Twelve years turning product ideas into reliable systems for web and mobile.",actions:[h(M.Button,{key:1,size:"lg",trailingIcon:"arrow-right"},"See my work"),h(M.Button,{key:2,size:"lg",variant:"outline",leadingIcon:"download"},"Résumé")]})
+h(M.Hero,{eyebrow:"Tech Lead · Cairo / Remote worldwide",title:"Senior Full-Stack Engineer &",highlight:"team leader.",lead:"Microservices, cloud-native and scalable systems — from product requirements to production.",actions:[h(M.Button,{key:1,size:"lg",trailingIcon:"arrow-right"},"See my work"),h(M.Button,{key:2,size:"lg",variant:"outline",leadingIcon:"download"},"Résumé")]})
 """)
 
 comp("SectionHeading", "Site", 140, """
@@ -139,7 +139,7 @@ A quote from a client or colleague with their name and role. Keep quotes to two 
   avatar?: string;
   avatarAsset?: string;
 """, """
-h(M.Testimonial,{quote:"Mohamed turned a tangle of services into a platform the whole team understands. We ship twice as often with half the incidents.",name:"Sara Ali",role:"CTO, LEAP"})
+h(M.Testimonial,{quote:"Placeholder: paste the client's own words here, with their permission.",name:"Client name",role:"Role, Company"})
 """)
 
 comp("SkillMeter", "Site", 200, """
@@ -410,8 +410,8 @@ h(M.CommandPalette,{items:[{group:"Navigate",label:"Dashboard",icon:"home",short
 """)
 
 # ── Pages ──
-comp("PortfolioPage", "Pages", 3680, """
-A complete portfolio home page composed only from this system: Navbar with ThemeToggle, Hero, stats, case studies, services, career and skills, a testimonial, the CTA band and the Footer. Use it as the reference layout for habib.dev.
+comp("PortfolioPage", "Pages", 2960, """
+The home page of mohamedhabib.work composed only from this system, with the site's real copy: Navbar with ThemeToggle, Intro with the "now" aside, Facts, the WorkIndex and OfferList rows, career and skills, the CTA band and the Footer with Availability. Use it as the reference layout; it has no testimonial because the site has none yet.
 """, """
   persistTheme?: boolean;
 """, """

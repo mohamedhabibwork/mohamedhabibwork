@@ -766,3 +766,73 @@ export interface CvBuilderPageProps {
   persistTheme?: boolean;
 }
 export declare function CvBuilderPage(props: CvBuilderPageProps): ReactElement;
+
+export interface IntroProps {
+  title: ReactNode;
+  lead?: ReactNode;
+  actions?: ReactNode;
+  /** Up to three facts shown beside the title. `live` adds the lime dot. */
+  now?: { label: string; value: ReactNode; live?: boolean }[];
+  className?: string;
+}
+export declare function Intro(props: IntroProps): ReactElement;
+
+export interface FactsProps {
+  items: { label: string; value: string }[];
+  /** Accessible name of the list. Default "Highlights". */
+  label?: string;
+  className?: string;
+}
+export declare function Facts(props: FactsProps): ReactElement;
+
+export interface PageHeadProps {
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  as?: "h1" | "h2";
+  className?: string;
+}
+export declare function PageHead(props: PageHeadProps): ReactElement;
+
+export interface WorkIndexProps {
+  items: { title: string; summary?: string; year?: string; category?: string; stack?: string[]; href?: string; cover?: string; coverAsset?: string }[];
+  /** Accessible name of the list. */
+  label?: string;
+  className?: string;
+}
+export declare function WorkIndex(props: WorkIndexProps): ReactElement;
+
+export interface OfferListProps {
+  items: { title: string; summary: string; icon?: IconName; price?: string; href?: string }[];
+  /** Shown when an item has no price. Default "Ask for a quote". */
+  quoteLabel?: string;
+  label?: string;
+  className?: string;
+}
+export declare function OfferList(props: OfferListProps): ReactElement;
+
+export interface PostListProps {
+  items: { title: string; excerpt?: string; date?: string; readTime?: string; tag?: string; href?: string; lang?: string; dir?: "ltr" | "rtl" }[];
+  label?: string;
+  className?: string;
+}
+export declare function PostList(props: PostListProps): ReactElement;
+
+export interface AvailabilityProps {
+  /** Status text. Default "Available for new projects". */
+  label?: string;
+  children?: ReactNode;
+  className?: string;
+}
+export declare function Availability(props: AvailabilityProps): ReactElement;
+
+export interface SpecPanelProps {
+  price?: string;
+  priceNote?: string;
+  items?: { label: string; value: ReactNode }[];
+  actions?: ReactNode;
+  /** Accessible name. Default "Details". */
+  label?: string;
+  className?: string;
+}
+export declare function SpecPanel(props: SpecPanelProps): ReactElement;

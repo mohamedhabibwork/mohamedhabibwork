@@ -1,9 +1,4 @@
-import {
-	type FirebaseApp,
-	type FirebaseOptions,
-	getApps,
-	initializeApp,
-} from "firebase/app";
+import { type FirebaseApp, type FirebaseOptions, getApps, initializeApp } from "firebase/app";
 import { SITE_URL } from "#/lib/seo";
 
 /** Owner-only pages; analytics stays off there (same rule as GA in analytics.ts). */
@@ -21,9 +16,7 @@ const config: FirebaseOptions = {
 	measurementId: env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const isFirebaseConfigured = Boolean(
-	config.apiKey && config.projectId && config.appId,
-);
+export const isFirebaseConfigured = Boolean(config.apiKey && config.projectId && config.appId);
 
 /** Shared Firebase app (browser only). Returns null when the env config is missing. */
 export function getFirebaseApp(): FirebaseApp | null {
@@ -38,26 +31,16 @@ export function getFirebaseApp(): FirebaseApp | null {
 export async function enablePushNotifications(): Promise<string | null> {
 	const vapidKey = env.VITE_FIREBASE_VAPID_KEY;
 	const app = getFirebaseApp();
-	if (
-		!app ||
-		!vapidKey ||
-		!("serviceWorker" in navigator) ||
-		!("Notification" in window)
-	)
+	if (!app || !vapidKey || !("serviceWorker" in navigator) || !("Notification" in window))
 		return null;
 	try {
-		const { getMessaging, getToken, isSupported } = await import(
-			"firebase/messaging"
-		);
+		const { getMessaging, getToken, isSupported } = await import("firebase/messaging");
 		if (!(await isSupported())) return null;
 		if ((await Notification.requestPermission()) !== "granted") return null;
 		const swUrl = `/firebase-messaging-sw.js?config=${encodeURIComponent(JSON.stringify(config))}`;
-		const serviceWorkerRegistration = await navigator.serviceWorker.register(
-			swUrl,
-			{
-				scope: "/firebase-cloud-messaging-push-scope",
-			},
-		);
+		const serviceWorkerRegistration = await navigator.serviceWorker.register(swUrl, {
+			scope: "/firebase-cloud-messaging-push-scope",
+		});
 		return await getToken(getMessaging(app), {
 			vapidKey,
 			serviceWorkerRegistration,
@@ -72,9 +55,7 @@ export async function enablePushNotifications(): Promise<string | null> {
 export async function disablePushNotifications(): Promise<void> {
 	const app = getFirebaseApp();
 	if (!app) return;
-	const { deleteToken, getMessaging, isSupported } = await import(
-		"firebase/messaging"
-	);
+	const { deleteToken, getMessaging, isSupported } = await import("firebase/messaging");
 	if (await isSupported()) await deleteToken(getMessaging(app));
 }
 
@@ -102,9 +83,7 @@ export async function onForegroundMessage(
 ): Promise<() => void> {
 	const app = getFirebaseApp();
 	if (!app) return () => {};
-	const { getMessaging, isSupported, onMessage } = await import(
-		"firebase/messaging"
-	);
+	const { getMessaging, isSupported, onMessage } = await import("firebase/messaging");
 	if (!(await isSupported())) return () => {};
 	return onMessage(getMessaging(app), handler);
 }
@@ -115,10 +94,7 @@ export async function onForegroundMessage(
  */
 export async function initFirebaseAnalytics(): Promise<void> {
 	if (typeof window === "undefined" || !config.measurementId) return;
-	if (
-		location.hostname !== new URL(SITE_URL).hostname ||
-		PRIVATE_PATHS.test(location.pathname)
-	)
+	if (location.hostname !== new URL(SITE_URL).hostname || PRIVATE_PATHS.test(location.pathname))
 		return;
 	const app = getFirebaseApp();
 	if (!app) return;

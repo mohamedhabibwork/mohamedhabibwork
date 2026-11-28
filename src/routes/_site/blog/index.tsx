@@ -3,14 +3,7 @@ import { PostList } from "#/components/cards";
 import { EmptyState, SectionHeading } from "#/design-system/ui";
 import { dominantPostLocale } from "#/lib/blog";
 import { RSS_PATH, RSS_TITLE } from "#/lib/feed";
-import {
-	AUTHOR,
-	breadcrumbs,
-	jsonLd,
-	localizedUrl,
-	pageTitle,
-	seo,
-} from "#/lib/seo";
+import { AUTHOR, breadcrumbs, jsonLd, localizedUrl, pageTitle, seo } from "#/lib/seo";
 import { m } from "#/paraglide/messages";
 import { getLocale } from "#/paraglide/runtime";
 import { getBlogPosts } from "#/server/fn/public";
@@ -43,9 +36,7 @@ export const Route = createFileRoute("/_site/blog/")({
 				"@type": "BlogPosting",
 				headline: p.title,
 				url: localizedUrl(`/blog/${p.slug}`, p.locale),
-				datePublished: p.publishedAt
-					? new Date(p.publishedAt).toISOString()
-					: undefined,
+				datePublished: p.publishedAt ? new Date(p.publishedAt).toISOString() : undefined,
 			})),
 		};
 		return {
@@ -59,10 +50,7 @@ export const Route = createFileRoute("/_site/blog/")({
 					href: RSS_PATH,
 				},
 			],
-			scripts: [
-				jsonLd(blog),
-				jsonLd(breadcrumbs(locale, [m.nav_blog({}, { locale }), "/blog"])),
-			],
+			scripts: [jsonLd(blog), jsonLd(breadcrumbs(locale, [m.nav_blog({}, { locale }), "/blog"]))],
 		};
 	},
 	component: BlogIndexPage,

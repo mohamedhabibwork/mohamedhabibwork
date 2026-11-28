@@ -1,10 +1,13 @@
 /// <reference types="vite/client" />
 
-declare module "cloudflare:workers" {
-	export const env: Record<string, unknown>;
-}
-
 interface ImportMetaEnv {
+	readonly VITE_SITE_URL?: string;
+	readonly VITE_GOOGLE_SITE_VERIFICATION?: string;
+	readonly VITE_BING_SITE_VERIFICATION?: string;
+	readonly VITE_GA_MEASUREMENT_ID?: string;
+	readonly VITE_TURNSTILE_SITEKEY?: string;
+	readonly VITE_OPEN_ANALYTICS_URL?: string;
+	readonly VITE_OPEN_ANALYTICS_KEY?: string;
 	readonly VITE_FIREBASE_API_KEY?: string;
 	readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
 	readonly VITE_FIREBASE_PROJECT_ID?: string;

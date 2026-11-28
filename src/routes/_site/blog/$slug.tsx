@@ -2,13 +2,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import Markdown from "react-markdown";
 import { BlogCard } from "#/components/cards";
 import { ChipList, EmptyState, Icon, LinkButton } from "#/design-system/ui";
-import {
-	postAlternates,
-	postHref,
-	postLocale,
-	readingMinutes,
-	textDirection,
-} from "#/lib/blog";
+import { postAlternates, postHref, postLocale, readingMinutes, textDirection } from "#/lib/blog";
 import { RSS_PATH, RSS_TITLE } from "#/lib/feed";
 import {
 	absoluteUrl,
@@ -51,13 +45,9 @@ export const Route = createFileRoute("/_site/blog/$slug")({
 		const description = truncate(post.excerpt || post.body);
 		const contentLocale = postLocale(post);
 		const [section] = post.tags;
-		const publishedTime = post.publishedAt
-			? new Date(post.publishedAt).toISOString()
-			: undefined;
+		const publishedTime = post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined;
 		const modifiedTime = new Date(post.updatedAt).toISOString();
-		const image = post.coverUrl
-			? { url: post.coverUrl, alt: post.title }
-			: DEFAULT_OG_IMAGE;
+		const image = post.coverUrl ? { url: post.coverUrl, alt: post.title } : DEFAULT_OG_IMAGE;
 		const url = localizedUrl(path, contentLocale);
 		const base = seo({
 			title: pageTitle(post.title),

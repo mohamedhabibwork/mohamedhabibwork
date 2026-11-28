@@ -1,9 +1,8 @@
-// Sets a new dashboard password: prompts (hidden), hashes it, writes ADMIN_PASSWORD_HASH to
-// .env.local and uploads it as the Worker secret. The password itself is never stored or printed.
+// Sets a new dashboard password: prompts (hidden), hashes it, and writes ADMIN_PASSWORD_HASH to
+// .env.local. The password itself is never stored or printed.
 //   bun run set-admin-password
-import { spawnSync } from "node:child_process";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const MIN_LENGTH = 12;
 const ITERATIONS = 100_000;
@@ -46,7 +45,7 @@ const hashPassword = (password) => {
 };
 
 function writeEnv(hash) {
-	const lines = readFileSync(ENV_FILE, "utf8").split("\n");
+	const lines = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8").split("\n") : [];
 	const i = lines.findIndex((l) => l.startsWith(`${KEY}=`));
 	if (i >= 0) lines[i] = `${KEY}=${hash}`;
 	else lines.push(`${KEY}=${hash}`);
@@ -66,10 +65,6 @@ if ((await promptHidden("Repeat it: ")) !== password) {
 const hash = hashPassword(password);
 writeEnv(hash);
 console.log(`Updated ${KEY} in ${ENV_FILE}.`);
-
-const res = spawnSync("./node_modules/.bin/wrangler", ["secret", "put", KEY], { input: hash, stdio: ["pipe", "inherit", "inherit"] });
-if (res.status !== 0) {
-	console.error("Uploading to Cloudflare failed. Retry with: node scripts/env-value.mjs ADMIN_PASSWORD_HASH | ./node_modules/.bin/wrangler secret put ADMIN_PASSWORD_HASH");
-	process.exit(1);
-}
-console.log("Done. Restart `bun run dev` to use it locally; production uses it immediately.");
+console.log(
+	"Restart `bun run dev` to use it locally, and update ADMIN_PASSWORD_HASH in your production environment.",
+);

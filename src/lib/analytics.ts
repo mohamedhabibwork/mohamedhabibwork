@@ -1,13 +1,14 @@
 /** Google Analytics 4 events. No-ops when gtag isn't loaded (local dev, blockers). */
 
-type Gtag = (
-	command: "event",
-	name: string,
-	params?: Record<string, string | number>,
-) => void;
+type Gtag = (command: "event", name: string, params?: Record<string, string | number>) => void;
 
 /** GA4 `view_item` for a service or project detail page. */
-export function trackView(kind: "service" | "project", slug: string, name: string, price?: { amount: number; currency: string }) {
+export function trackView(
+	kind: "service" | "project",
+	slug: string,
+	name: string,
+	price?: { amount: number; currency: string },
+) {
 	track("view_item", {
 		item_id: slug,
 		item_name: name.slice(0, 100),

@@ -85,12 +85,7 @@ export function ContactForm({
 	}
 
 	return (
-		<form
-			className="mh-card form-grid"
-			method="post"
-			onSubmit={onSubmit}
-			noValidate
-		>
+		<form className="mh-card form-grid" method="post" onSubmit={onSubmit} noValidate>
 			{service && <input type="hidden" name="service" value={service.slug} />}
 			{!service && services && services.length > 0 && (
 				<Select
@@ -105,13 +100,7 @@ export function ContactForm({
 				/>
 			)}
 			<div className="form-grid-2">
-				<Input
-					name="name"
-					label={m.form_name()}
-					required
-					autoComplete="name"
-					error={errors.name}
-				/>
+				<Input name="name" label={m.form_name()} required autoComplete="name" error={errors.name} />
 				<Input
 					name="email"
 					type="email"
@@ -142,12 +131,7 @@ export function ContactForm({
 			</div>
 			<Turnstile ref={turnstile} action="contact" onToken={setToken} />
 			<div>
-				<Button
-					type="submit"
-					loading={state === "sending"}
-					disabled={!token}
-					trailingIcon="send"
-				>
+				<Button type="submit" loading={state === "sending"} disabled={!token} trailingIcon="send">
 					{m.form_send()}
 				</Button>
 			</div>
@@ -184,9 +168,7 @@ function parseIssues(err: unknown): Record<string, string> | null {
 			message: string;
 		}[];
 		if (!Array.isArray(issues)) return null;
-		return Object.fromEntries(
-			issues.map((i) => [String(i.path[0]), i.message]),
-		);
+		return Object.fromEntries(issues.map((i) => [String(i.path[0]), i.message]));
 	} catch {
 		return null;
 	}

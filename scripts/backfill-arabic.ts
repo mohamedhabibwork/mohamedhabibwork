@@ -20,31 +20,36 @@ async function main() {
 	await db.transaction(async (tx) => {
 		const report = (table: string, key: string, patch: object) => {
 			const fields = Object.keys(patch);
-			if (fields.length > 0) console.log(`${apply ? "update" : "would update"} ${table} ${key}: ${fields.join(", ")}`);
+			if (fields.length > 0)
+				console.log(`${apply ? "update" : "would update"} ${table} ${key}: ${fields.join(", ")}`);
 			return apply && fields.length > 0;
 		};
 
 		for (const row of await tx.select().from(schema.profile)) {
 			const patch = missingArabic(row, profileArabic);
-			if (report("profile", String(row.id), patch)) await tx.update(schema.profile).set(patch).where(eq(schema.profile.id, row.id));
+			if (report("profile", String(row.id), patch))
+				await tx.update(schema.profile).set(patch).where(eq(schema.profile.id, row.id));
 		}
 		for (const row of await tx.select().from(schema.experiences)) {
 			const twins = experienceArabic[row.company];
 			if (!twins) continue;
 			const patch = missingArabic(row, twins);
-			if (report("experiences", row.company, patch)) await tx.update(schema.experiences).set(patch).where(eq(schema.experiences.id, row.id));
+			if (report("experiences", row.company, patch))
+				await tx.update(schema.experiences).set(patch).where(eq(schema.experiences.id, row.id));
 		}
 		for (const row of await tx.select().from(schema.projects)) {
 			const twins = projectArabic[row.slug];
 			if (!twins) continue;
 			const patch = missingArabic(row, twins);
-			if (report("projects", row.slug, patch)) await tx.update(schema.projects).set(patch).where(eq(schema.projects.id, row.id));
+			if (report("projects", row.slug, patch))
+				await tx.update(schema.projects).set(patch).where(eq(schema.projects.id, row.id));
 		}
 		for (const row of await tx.select().from(schema.services)) {
 			const twins = serviceArabic[row.slug];
 			if (!twins) continue;
 			const patch = missingArabic(row, twins);
-			if (report("services", row.slug, patch)) await tx.update(schema.services).set(patch).where(eq(schema.services.id, row.id));
+			if (report("services", row.slug, patch))
+				await tx.update(schema.services).set(patch).where(eq(schema.services.id, row.id));
 		}
 	});
 	console.log(apply ? "Done." : "Dry run: nothing written. Pass --apply to write.");

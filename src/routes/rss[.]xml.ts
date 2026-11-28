@@ -26,9 +26,7 @@ export const Route = createFileRoute("/rss.xml")({
 						.orderBy(desc(blogPosts.publishedAt))
 						.limit(FEED_LIMIT),
 				);
-				const xml = rssXml(
-					posts.map((post) => ({ ...post, locale: postLocale(post) })),
-				);
+				const xml = rssXml(posts.map((post) => ({ ...post, locale: postLocale(post) })));
 				return new Response(xml, {
 					headers: {
 						"Content-Type": "application/rss+xml; charset=utf-8",

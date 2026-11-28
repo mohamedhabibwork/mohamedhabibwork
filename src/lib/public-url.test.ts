@@ -23,16 +23,10 @@ describe("publicUrl", () => {
 	});
 
 	test("uses the first scheme when proxies chain the header", () => {
-		assert.equal(
-			publicUrl(request("http://mohamedhabib.work/", "https, http")).protocol,
-			"https:",
-		);
+		assert.equal(publicUrl(request("http://mohamedhabib.work/", "https, http")).protocol, "https:");
 	});
 
 	test("ignores an unknown forwarded scheme", () => {
-		assert.equal(
-			publicUrl(request("http://mohamedhabib.work/", "gopher")).protocol,
-			"http:",
-		);
+		assert.equal(publicUrl(request("http://mohamedhabib.work/", "gopher")).protocol, "http:");
 	});
 });
